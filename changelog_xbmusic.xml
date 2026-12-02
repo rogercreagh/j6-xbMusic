@@ -1,0 +1,30 @@
+<changelogs>
+	<changelog>
+		<element>com_xbmusic</element>
+		<type>component</type>
+		<version>0.1.0.0</version>
+		<addition>
+			<item><![CDATA[<h3>Beta Release v0.1.0.0</h3> Updated 21st November 2026]]></item>
+			<item>Initial migration from j5 version</item>
+		</addition>
+		<remove>
+		</remove>
+		<change>
+			<item></item>
+		</change>
+		<fix>
+		</fix>
+		<language>
+			<item>en-GB only</item>
+			<item>Language files incomplete</item>
+		</language>
+		<security>
+		</security>
+		<note>
+			<item><![CDATA[Not listed on <a href="https://extensions.joomla.org" target="_blank">JED</a>]]></item>
+			<item>XbMusic tested on J6.2.0 with php8.5</item>
+			<item><![CDATA[Raise bugs and feature requests on <a href="https://github.com/rogercreagh/j6-xbMusic/issues" target="_blank">GitHub</a>]]></item>
+		</note>
+	</changelog>	
+
+</changelogs>

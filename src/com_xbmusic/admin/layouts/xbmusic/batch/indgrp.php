@@ -1,0 +1,27 @@
+<?php
+/*******
+ * @package xbMusic
+ * @filesource admin/layouts/xbmusic/batch/indgrp.php
+ * @version 0.1.0.0 2nd December 2026
+ * @author Roger C-O
+ * @copyright Copyright (c) Roger Creagh-Osborne, 2026
+ * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
+ * @desc allows set individual/group for artists
+ ******/
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\HTML\HTMLHelper;
+
+?>
+<fieldset>
+
+<label id="batch-indgrp-lbl" for="batch-indgrp" >
+	<?php echo Text::_('XBMUSIC_SET_INDIVIDUAL_GROUP'); ?>	
+</label>
+<select name="batch[indgrp]" class= "form-select" id="batch-indgrp">
+	<option value=""><?php echo Text::_('XBMUSIC_NO_CHANGE'); ?></option>
+	<option value="1"><?php echo Text::_('XB_PERSON'); ?></option>
+	<option value="2"><?php echo Text::_('XB_GROUP'); ?></option>
+</select>
+</fieldset>

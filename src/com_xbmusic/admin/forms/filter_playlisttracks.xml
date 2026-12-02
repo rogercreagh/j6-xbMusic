@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 
+ * @package xbMusic
+ * @filesource admin/forms/filter_playlisttracks.xml
+ * @version 0.1.0.0 2nd December 2026
+ * @author Roger C-O
+ * @copyright Copyright (c) Roger Creagh-Osborne, 2026
+ * @license GNU/GPLv3 http://www.gnu.org/Filelicenses/gpl-3.0.html
+-->
+
+<form>
+	<fields name="filter"  addfieldprefix="Crosborne\Component\Xbmusic\Administrator\Field" >
+		<field
+			name="search" type="text"
+			label="Title Search"
+			description="Search in Track Title, or prefix with 'a:' for Artist, 'b:' for alBum"
+			hint="JSEARCH_FILTER"
+		/>
+
+		<field
+			name="artist" type="xbartistlist"
+			label="Artist Artist"
+			description="Filter by Artist"
+			recent="4"
+			onchange="this.form.submit();"
+		>
+			<option value="">Select Artist</option>
+		</field>			
+
+		<field
+			name="album" type="xbalbumlist"
+			label="Album Title"
+			description="Filter by album"
+			recent="4"
+			onchange="this.form.submit();"
+		>
+			<option value="">Select Album</option>
+		</field>			
+
+		<input type="hidden" name="form_submited" value="1"/>
+	</fields>
+
+	<fields name="list">
+		<field
+			name="fullordering" type="list"
+			label="COM_CONTENT_LIST_FULL_ORDERING"
+			description="COM_CONTENT_LIST_FULL_ORDERING_DESC"
+			onchange="this.form.submit();"
+			default="a.title ASC"
+			>
+			<option value="">JGLOBAL_SORT_BY</option>
+			<option value="ordering ASC">JGRID_HEADING_ORDERING_ASC</option>
+			<option value="ordering DESC">JGRID_HEADING_ORDERING_DESC</option>
+			<option value="t.title ASC">Track Title ASC</option>
+			<option value="t.title DESC">Track Title DESC</option>
+			<option value="t.sortartist ASC">Artist ASC</option>
+			<option value="t.sortartist DESC">Artist DESC</option>
+			<option value="a.title ASC">Album Title ASC</option>
+			<option value="a.title DESC">Album Title DESC</option>
+			<option value="pt.id ASC">JGRID_HEADING_ID_ASC</option>
+			<option value="pt.id DESC">JGRID_HEADING_ID_DESC</option>
+		</field>
+
+		<field
+			name="limit" type="limitbox"
+			label="COM_CONTENT_LIST_LIMIT"
+			description="COM_CONTENT_LIST_LIMIT_DESC"
+			class="input-mini"
+			default="25"
+			onchange="this.form.submit();"
+		/>
+	</fields>
+</form>

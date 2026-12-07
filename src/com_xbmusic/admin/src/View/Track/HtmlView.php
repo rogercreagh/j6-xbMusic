@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Track/HtmlView.php
- * @version 0.0.30.8 17th February 2025
+ * @version 0.1.3.0 4th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -32,9 +32,11 @@ class HtmlView extends BaseHtmlView {
     public function display($tpl = null) {
         $app  = Factory::getApplication();
         
-        $this->form  = $this->get('Form');
-        $this->item  = $this->get('Item');
-        
+        $model = $this->getModel();
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->params = $model->getState()->get('params');
+                
         $this->id3loaded = $app->getUserState('com_xbmusic.edit.track.id3loaded', 0);
         $this->replaced = $app->getUserState('com_xbmusic.edit.track.replaced',[]);
         if ($this->id3loaded) {
@@ -45,22 +47,9 @@ class HtmlView extends BaseHtmlView {
 //        $this->state = $this->get('State');
         $this->canDo = ContentHelper::getActions('com_xbmusic', 'track', $this->item->id);
         
-        $this->params      = $this->get('State')->get('params');
-
         $this->tagparentids = $this->params->get('tracktagparents',[]);
         $this->basemusicfolder = XbmusicHelper::$musicBase;
-        
-//        if ($this->params->get('use_xbmusic', 1)) {
-//            $this->basemusicfolder = JPATH_ROOT.'/xbmusic/'; //.$this->params->get('xbmusic_subfolder','');
-//        } else {
-//            if (is_dir(trim($this->params->get('music_path','')))) {
-//                $this->basemusicfolder = trim($this->params->get('music_path'));
-//            } else {
-//                $this->basemusicfolder = JPATH_ROOT.'/';
-//            }
-//        }
-        
-//       if (($this->item->id>0) && !file_exists($this->item->pathname.$this->item->filename)) {
+                
         if (($this->item->id>0) && !file_exists($this->item->filepathname)) {
                 Factory::getApplication()->enqueueMessage(Text::_('XBMUSIC_ERROR_NO_MUSIC_FILE'), 'Error');
         }
@@ -82,7 +71,7 @@ class HtmlView extends BaseHtmlView {
         $isNew      = (($this->item->id == 0) && (!$this->id3loaded));
         $attrib = ($isNew) ? array('disabled'=>'true') : [];
         $checkedOut = !(\is_null($this->item->checked_out) || $this->item->checked_out == $userId);
-        $toolbar    = Toolbar::getInstance();
+        $toolbar = $this->getDocument()->getToolbar();
         
         // Built the actions for new and existing records.
         $canDo = $this->canDo;

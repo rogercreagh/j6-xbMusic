@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/AlbumModel.php
- * @version 0.1.0.0 2nd December 2026
+ * @version 0.1.3.0 2nd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -55,7 +55,7 @@ class AlbumModel extends AdminModel {
     
     public function delete(&$pks) {
         //first need to delete links to songs, artists, tracks
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         foreach ($pks as $pk) {
             $query->clear();

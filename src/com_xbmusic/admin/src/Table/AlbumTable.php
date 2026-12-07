@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Table/AlbumTable.php
- * @version 0.0.18.8 8th November 2024
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -12,20 +12,15 @@ namespace Crosborne\Component\Xbmusic\Administrator\Table;
 
 defined('_JEXEC') or die;
 
-// use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
-// use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Factory;
-// use Joomla\CMS\Language\Text;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Tag\TaggableTableInterface;
 use Joomla\CMS\Tag\TaggableTableTrait;
 use Joomla\CMS\Versioning\VersionableTableInterface;
 use Joomla\Database\DatabaseDriver;
-// use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use Joomla\Registry\Registry;
-// use Joomla\Utilities\ArrayHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
 
 
@@ -64,23 +59,7 @@ class AlbumTable extends Table implements VersionableTableInterface, TaggableTab
         }
         
         // Set alias
-         $this->params      = ComponentHelper::getParams('com_xbmusic');
-        
-//         if ($this->params->get('use_xbmusic', 1)) {
-//             $this->basemusicfolder = JPATH_ROOT.'/xbmusic/'.$this->params->get('xbmusic_subfolder','');
-//         } else {
-//             if (is_dir($this->params->get('music_path',''))) {
-//                 $this->basemusicfolder = $this->params->get('music_path');
-//             } else {
-//                 $this->basemusicfolder = JPATH_ROOT.'/xbmusic/';
-//             }
-//         }
-//         $localfilepathname = str_replace($this->basemusicfolder,'',$item->pathname);
-//         $this->alias  = OutputFilter::stringURLSafe($localfilepathname);
-        
-//         if (trim(str_replace('-', '', $this->alias)) == '') {
-//             $this->alias = Factory::getDate()->format('Y-m-d-H-i-s');
-//         }
+         $this->params = ComponentHelper::getParams('com_xbmusic');
         
         // Set default value if catid empty.
          if ($this->catid =='') {

@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Tracks/HtmlView.php
- * @version 0.0.58.5 16th October 2025
+ * @version 0.1.3.0 4th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2025
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -12,20 +12,12 @@ namespace Crosborne\Component\Xbmusic\Administrator\View\Tracks;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
-// use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Language\Text;
-// use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbazuracastHelper;
-// use Joomla\CMS\Helper\TagsHelper;
-//use Joomla\CMS\Layout\FileLayout;
-//use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
 
 class HtmlView extends BaseHtmlView {
     
@@ -42,24 +34,15 @@ class HtmlView extends BaseHtmlView {
 
         Text::script('XBMUSIC_WAITING_SERVER');
         
-        $this->items         = $this->get('Items');
-        $this->pagination    = $this->get('Pagination');
-        $this->state         = $this->get('State');
-        $this->filterForm    = $this->get('FilterForm');
-        $this->activeFilters = $this->get('ActiveFilters');
-               
-        $this->params      = ComponentHelper::getParams('com_xbmusic');;
+        $model = $this->getModel();
+        $this->items = $model->getItems();
+        $this->pagination = $model->getPagination();
+        $this->state = $model->getState();
+        $this->filterForm = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters();
+        $this->params = $model->getState()->get('params');
         $this->azuracast = $this->params->get('azuracast',0);
         
-//         if ($this->params->get('use_xbmusic', 1)) {
-//             $this->basemusicfolder = JPATH_ROOT.'/xbmusic/'; //.$this->params->get('xbmusic_subfolder','');
-//         } else {
-//             if (is_dir(trim($this->params->get('music_path','')))) {
-//                 $this->basemusicfolder = trim($this->params->get('music_path'));
-//             } else {
-//                 $this->basemusicfolder = JPATH_ROOT.'/xbmusic/'; //xbmusic/ added
-//             }
-//         }
         $this->basemusicfolder = XbmusicHelper::$musicBase;
         
         $this->addToolbar();
@@ -71,7 +54,7 @@ class HtmlView extends BaseHtmlView {
     protected function addToolbar()
     {
         // Get the toolbar object instance
-        $toolbar = Toolbar::getInstance('toolbar');
+        $toolbar = $this->getDocument()->getToolbar();
         //$toolbar = Factory::getContainer()->get(ToolbarFactoryInterface::class)->createToolbar($name);
         
         ToolbarHelper::title(Text::_('XBMUSIC_ADMIN_TRACKS_TITLE'), 'fas fa-guitar');

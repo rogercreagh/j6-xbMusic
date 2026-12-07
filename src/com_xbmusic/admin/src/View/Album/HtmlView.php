@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Album/HtmlView.php
- * @version 0.0.30.8 17th February 2025
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -19,7 +19,6 @@ use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-// use Joomla\CMS\Uri\Uri;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
 
 class HtmlView extends BaseHtmlView {
@@ -31,26 +30,18 @@ class HtmlView extends BaseHtmlView {
     
     public function display($tpl = null) {
         
-        $this->form  = $this->get('Form');
-        $this->item  = $this->get('Item');
+        $this->form  = $this->getModel()->getForm();
+        $this->item  = $this->getModel()->getItem();
 //        $this->state = $this->get('State');
         $this->canDo = ContentHelper::getActions('com_xbmusic', 'album', $this->item->id);
         
-        $this->params      = $this->get('State')->get('params');
+        $this->params = $this->getModel()->getState->get('params');
         
         $this->tagparentids = $this->params->get('albumtagparents',[]);
-        //         if ($this->params->get('use_xbmusic', 1)) {
-//             $this->basemusicfolder = JPATH_ROOT.'/xbmusic/'; //.$this->params->get('xbmusic_subfolder','');
-//         } else {
-//             if (is_dir(trim($this->params->get('music_path','')))) {
-//                 $this->basemusicfolder = trim($this->params->get('music_path'));
-//             } else {
-//                 $this->basemusicfolder = JPATH_ROOT.'/';
-//             }
-//         }
+
         $this->basemusicfolder = XbmusicHelper::$musicBase;        
         // Check for errors.
-        if (\count($errors = $this->get('Errors'))) {
+        if (\count($errors = $this->getErrors())) {
             throw new GenericDataException(implode("\n", $errors), 500);
         }
         
@@ -65,7 +56,8 @@ class HtmlView extends BaseHtmlView {
         $userId     = $user->id;
         $isNew      = ($this->item->id == 0);
         $checkedOut = !(\is_null($this->item->checked_out) || $this->item->checked_out == $userId);
-        $toolbar    = Toolbar::getInstance();
+
+        $toolbar = $this->getDocument()->getToolbar();
         
         // Built the actions for new and existing records.
         $canDo = $this->canDo;

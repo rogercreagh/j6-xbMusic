@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/StationModel.php
- * @version 0.0.54.1 16th June 2025
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -17,22 +17,10 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\TagsHelper;
-use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
-// use Joomla\CMS\Plugin\PluginHelper;
-// use Joomla\CMS\String\PunycodeHelper;
-// use Joomla\CMS\Table\Table;
-// use Joomla\CMS\Table\TableInterface;
-// use Joomla\CMS\UCM\UCMType;
-// use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
-// use Joomla\Database\ParameterType;
 use Joomla\Filter\OutputFilter;
 use Joomla\Registry\Registry;
-// use Joomla\Component\Categories\Administrator\Helper\CategoriesHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
-use \SimpleXMLElement;
-use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
-// use Symfony\Component\Validator\Constraints\IsNull;
 
 class StationModel extends AdminModel {
   
@@ -76,7 +64,7 @@ class StationModel extends AdminModel {
  
     public function delete(&$pks) {
         //first need to delete links to albums, artists, tracks
-        $db = Factory::getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         foreach ($pks as $pk) {
 //             $query->delete($db->qn('#__xbmusic_trackstation'));
@@ -432,7 +420,7 @@ class StationModel extends AdminModel {
     }
     
     private function getStationTrackList($stationid) {
-//         $db = $this->getDbo();
+//         $db = $this->getDtabase();
 //         $query = $db->getQuery(true);
 //         $query->select('a.track_id as track_id, b.title AS title, b.rel_date AS rel_date, a.role AS role, a.note AS note, a.listorder AS listorder');
 //         $query->from('#__xbmusic_trackstation AS a');
@@ -445,7 +433,7 @@ class StationModel extends AdminModel {
     
     private function storeStationTracks($station_id, $trackList) {
 //         //delete existing list
-//         $db = $this->getDbo();
+//         $db = $this->getDatabase();
 //         $query = $db->getQuery(true);
 //         $query->delete($db->quoteName('#__xbmusic_trackstation'));
 //         $query->where('station_id = '.$db->q($station_id));

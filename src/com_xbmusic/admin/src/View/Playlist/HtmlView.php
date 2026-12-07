@@ -2,9 +2,9 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Playlist/HtmlView.php
- * @version 0.0.59.15 13th December 2025
+ * @version 0.1.3.0 4th December 2026
  * @author Roger C-O
- * @copyright Copyright (c) Roger Creagh-Osborne, 2025
+ * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
  ******/
 
@@ -33,9 +33,11 @@ class HtmlView extends BaseHtmlView {
     public function display($tpl = null) {
         
         Text::script('XBMUSIC_WAITING_SERVER');
-        $this->form  = $this->get('Form');
-        $this->item  = $this->get('Item');
-//        $this->state = $this->get('State');
+        $model = $this->getModel();
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->params = $model->getState()->get('params');
+        
         if (isset($this->item->az_info)) {
             $this->azschedule = $this->item->az_info->schedule_items;
             unset($this->item->az_info->schedule_items);
@@ -140,7 +142,7 @@ class HtmlView extends BaseHtmlView {
         $userId     = $user->id;
         $isNew      = ($this->item->id == 0);
         $checkedOut = !(\is_null($this->item->checked_out) || $this->item->checked_out == $userId);
-        $toolbar    = Toolbar::getInstance();
+        $toolbar = $this->getDocument()->getToolbar();
         
         // Built the actions for new and existing records.
         $canDo = $this->canDo;

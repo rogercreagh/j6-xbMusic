@@ -204,7 +204,7 @@ class PlaylisttracksModel extends ListModel {
             Factory::getApplication()->enqueueMessage(Text::_($this->text_prefix . '_ERROR_NO_ITEMS_SELECTED'), 'error');
             return false;
         }
-//       $db = Factory::getContainer()->get(DatabaseInterface::class);
+//       $db = $this->getDatabase();
         $db = $this->getDatabase();
         $query = $db->getQuery(true);
         

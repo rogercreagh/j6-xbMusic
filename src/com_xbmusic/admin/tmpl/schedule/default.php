@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/tmpl/schedule/default.php
- * @version 0.0.51.8 2nd May 2025
+ * @version 0.1.3.0 5th December 2026
 s * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -11,17 +11,10 @@ s * @author Roger C-O
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Button\PublishedButton;
-// use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
-use Joomla\CMS\Uri\Uri;
-// use Joomla\Registry\Registry;
-// use Joomla\CMS\Session\Session;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
-use Crosborne\Component\Xbmusic\Administrator\Helper\Xbtext;
 
 $app       = Factory::getApplication();
 $user  = Factory::getApplication()->getIdentity();

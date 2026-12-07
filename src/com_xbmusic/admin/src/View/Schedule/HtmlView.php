@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Schedule/HtmlView.php
- * @version 0.0.59.4 5th November 2025
+ * @version 0.1.3.0 4th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2025
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -46,10 +46,11 @@ class HtmlView extends BaseHtmlView {
             $this->xbstations = XbazuracastHelper::getStations();
             if ($this->xbstations) {
                 
-                $this->items         = $this->get('Items');
-                $this->state         = $this->get('State');
-                $this->filterForm    = $this->get('FilterForm');
-                $this->activeFilters = $this->get('ActiveFilters');
+                $model = $this->getModel();
+                $this->items = $model->getItems();
+                $this->state = $model->getState();
+                $this->filterForm = $model->getFilterForm();
+                $this->activeFilters = $model->getActiveFilters();
                 
                 // Check for errors.
                 if (\count($errors = $this->get('Errors')) ) {
@@ -91,7 +92,7 @@ class HtmlView extends BaseHtmlView {
 
     protected function addToolbar() {
         Factory::getApplication()->getInput()->set('hidemainmenu', false);
-        $toolbar    = Toolbar::getInstance();
+        $toolbar = $this->getDocument()->getToolbar();
         ToolbarHelper::title(
             Text::_('XBMUSIC_ADMIN_VIEW_SCHEDULE'),
             'clock'

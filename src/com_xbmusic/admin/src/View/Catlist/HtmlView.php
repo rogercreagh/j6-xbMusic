@@ -2,9 +2,9 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Catlist/HtmlView.php
- * @version 0.0.59.4 6th November 2025
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
- * @copyright Copyright (c) Roger Creagh-Osborne, 2025
+ * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
  ******/
 
@@ -15,16 +15,9 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
-// use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Language\Text;
-// use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-// use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
-// use Joomla\CMS\Helper\TagsHelper;
-//use Joomla\CMS\Layout\FileLayout;
-//use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
 
 class HtmlView extends BaseHtmlView {
     
@@ -38,13 +31,14 @@ class HtmlView extends BaseHtmlView {
     
     public function display($tpl = null) {
 
-        $this->items         = $this->get('Items');
-        $this->pagination    = $this->get('Pagination');
-        $this->state         = $this->get('State');
-        $this->filterForm    = $this->get('FilterForm');
-        $this->activeFilters = $this->get('ActiveFilters');
-               
-        $this->params      = ComponentHelper::getParams('com_xbmusic');;
+        $model = $this->getModel();
+        $this->items = $model->getItems();
+        $this->pagination = $model->getPagination();
+        $this->state = $model->getState();
+        $this->filterForm = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters();
+        $this->params = $model->getState()->get('params');
+        
         $this->azuracast = $this->params->get('azuracast','0');
         $this->rootcat_album = $this->params->get('rootcat_album');
         $this->defcat_album = $this->params->get('defcat_album');
@@ -67,8 +61,7 @@ class HtmlView extends BaseHtmlView {
     {
         $user  = Factory::getApplication()->getIdentity();
         // Get the toolbar object instance
-        $toolbar = Toolbar::getInstance('toolbar');
-        //$toolbar = Factory::getContainer()->get(ToolbarFactoryInterface::class)->createToolbar($name);
+        $toolbar = $this->getDocument()->getToolbar();
         
         ToolbarHelper::title(Text::_('XBMUSIC_ADMIN_CATEGORIES_TITLE'), 'fas fa-folder-tree');
         

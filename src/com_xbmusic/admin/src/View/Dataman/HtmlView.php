@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Dataman/HtmlView.php
- * @version 0.1.1.0 12th November 2026
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -13,20 +13,12 @@ namespace Crosborne\Component\Xbmusic\Administrator\View\Dataman;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
-// use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Language\Text;
-// use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbazuracastHelper;
-use Crosborne\Component\Xbmusic\Administrator\Helper\AzApi;
-// use Joomla\CMS\Helper\TagsHelper;
-//use Joomla\CMS\Layout\FileLayout;
-//use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
 
 class HtmlView extends BaseHtmlView {
     
@@ -35,11 +27,13 @@ class HtmlView extends BaseHtmlView {
     public function display($tpl = null) {
 
         Text::script('XBMUSIC_WAITING_SERVER');
-        $params = ComponentHelper::getParams('com_xbmusic');
+        
+        $model = $this->getModel('dataman');
+        $params = $model->getState()->get('params'); 
         $this->azuracast = $params->get('azuracast',0);
         $this->xbstations = XbazuracastHelper::getStations();
         if ($this->azuracast ==1) {
-            $this->azstations = $this->get('AzStations');
+            $this->azstations = $model->getAzStations();
             if (!$this->azstations) {
                 $this->azstations = '';
                 $this->azuracast = 0;
@@ -50,10 +44,8 @@ class HtmlView extends BaseHtmlView {
         } else {
             $this->azstations = '';
         }
-        $model = $this->getModel('dataman');
         $this->form = $model->getForm();
         $this->basemusicfolder = XbmusicHelper::$musicBase;
- //       $this->warnings = $model->getW;
         $this->symlinks = $model->getSymlinks();
 
         $app = Factory::getApplication();
@@ -71,8 +63,7 @@ class HtmlView extends BaseHtmlView {
     protected function addToolbar()
     {
         // Get the toolbar object instance
-        $toolbar = Toolbar::getInstance('toolbar');
-        //$toolbar = Factory::getContainer()->get(ToolbarFactoryInterface::class)->createToolbar($name);
+        $toolbar = $this->getDocument()->getToolbar();
         
         ToolbarHelper::title(Text::_('XBMUSIC_ADMIN_DATAMAN_TITLE'), 'database');
        

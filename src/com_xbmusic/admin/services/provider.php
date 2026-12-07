@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/services/provider.php
- * @version 0.1.0.0 2nd December 2026
+ * @version 0.1.3.0 2nd December 2026
  * @since v0.0.0.1 31st March 2024
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026, 2024

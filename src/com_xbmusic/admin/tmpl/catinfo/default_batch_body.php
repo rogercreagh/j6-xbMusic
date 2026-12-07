@@ -1,15 +1,14 @@
 <?php
 /*******
  * @package xbMusic
- * @filesource admin/tmpl/tracks/default_batch_body.php
- * @version 0.1.0.0 5th October 2026
+ * @filesource admin/tmpl/catinfo/default_batch_body.php
+ * @version 0.1.3.0 4th December 2026
  * @author Roger C-O
- * @copyright Copyright (c) Roger Creagh-Osborne, 2019
+ * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
  ******/
 defined('_JEXEC') or die;
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 

@@ -2,12 +2,13 @@
 	<changelog>
 		<element>com_xbmusic</element>
 		<type>component</type>
-		<version>0.1.0.0</version>
+		<version>0.1.3.0</version>
 		<addition>
-			<item><![CDATA[<h3>Beta Release v0.1.0.0</h3> Updated 21st November 2026]]></item>
-			<item>Initial migration from j5 version</item>
+			<item><![CDATA[<h3>Beta Release v0.1.3.0</h3> Updated 21st November 2026]]></item>
+			<item>Initial migration from j5 to j6 version</item>
 		</addition>
 		<remove>
+			<item>replaced deprecated Joomla functions with j6 alternatives</item>
 		</remove>
 		<change>
 			<item></item>

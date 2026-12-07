@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/SongModel.php
- * @version 0.1.0.0 10th October 2026
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -19,20 +19,12 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
-// use Joomla\CMS\Plugin\PluginHelper;
-// use Joomla\CMS\String\PunycodeHelper;
-// use Joomla\CMS\Table\Table;
-// use Joomla\CMS\Table\TableInterface;
-// use Joomla\CMS\UCM\UCMType;
-// use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
-// use Joomla\Database\ParameterType;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Filter\OutputFilter;
 use Joomla\Registry\Registry;
-// use Joomla\Component\Categories\Administrator\Helper\CategoriesHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
 use \SimpleXMLElement;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
-// use Symfony\Component\Validator\Constraints\IsNull;
 
 class SongModel extends AdminModel {
   
@@ -86,7 +78,7 @@ class SongModel extends AdminModel {
 /*    link tsables now cascade delete 
     public function delete(&$pks) {
         //first need to delete links to albums, artists, tracks
-        $db = Factory::getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         foreach ($pks as $pk) {
             $query->delete($db->qn('#__xbmusic_tracksong'));
@@ -232,19 +224,15 @@ class SongModel extends AdminModel {
         $infomsg = '';
         $warnmsg = '';
 
+        $newitem = ((isset($data['id'])) && ($data['id'] > 0)) ? false : true;
+        
         if ($input->get('task') == 'save2copy') {
             $origTable = clone $this->getTable();
             $origTable->load($input->getInt('id'));
             
-            if ($data['title'] == $origTable->title) {
-                list($title, $alias) = $this->generateNewTitle($data['catid'], $data['alias'], $data['title']);
-                $data['title'] = $title;
-                $data['alias'] = $alias;
-            } else {
-                if ($data['alias'] == $origTable->alias) {
-                    $data['alias'] = XbcommonHelper::makeUniqueAlias($text, $table);
-                }
-            }
+            list($title, $alias) = $this->generateNewTitle($data['catid'], $data['alias'], $data['title']);
+            $data['name'] = $title;
+            $data['alias'] = $alias;
             //need to copy links
             $this->storeSongTracks($origTable->id, $data['songlist']);
             //            $data->tracklist = $this->getSongTrackList($data->id);
@@ -252,17 +240,18 @@ class SongModel extends AdminModel {
             $data['status'] = 0;
         }
         
-
-       
-        //alias is the title so we'll set and check it every time
-        $newalias = OutputFilter::stringURLSafe($data['title']);
-        if (($data['id'] == 0) && XbcommonHelper::checkValueExists($newalias, '#__xbmusic_songs', 'alias')) {
-            $warnmsg .= 'Duplicate alias - this song title is already in the database';
-            $app->enqueueMessage($warnmsg,'Error');
-            return false;
+        if ($newitem || ($data['alias'] == '')) {
+            //alias is the name so we'll set and check it every time
+            $newalias = OutputFilter::stringURLSafe($data['name']);
+            if (XbcommonHelper::checkValueExists($newalias, '#__xbmusic_artists', 'alias')) {
+                $warnmsg .= Text::_('Duplicate alias - this title/alias is already in the database');
+                $app->enqueueMessage($warnmsg,'Error');
+                return false;
+            }
+            $data['alias'] = XbcommonHelper::makeAlias($newalias);            
         }
-        $data['alias'] = $newalias;        
         
+       
         if (isset($data['created_by_alias'])) {
             $data['created_by_alias'] = $filter->clean($data['created_by_alias'], 'TRIM');
         }
@@ -337,7 +326,7 @@ class SongModel extends AdminModel {
     }
     
     private function getSongTrackList($songid) {
-        $db = $this->getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->select('a.track_id as track_id, b.title AS title, b.rel_date AS rel_date, a.role AS role, a.note AS note, a.listorder AS listorder');
         $query->from('#__xbmusic_tracksong AS a');
@@ -350,7 +339,7 @@ class SongModel extends AdminModel {
     
     private function storeSongTracks($song_id, $trackList) {
         //delete existing list
-        $db = $this->getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->delete($db->quoteName('#__xbmusic_tracksong'));
         $query->where('song_id = '.$db->q($song_id));

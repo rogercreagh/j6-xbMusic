@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Songs/HtmlView.php
- * @version 0.0.59.17 21st December 2025
+ * @version 0.1.3.0 4th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2025
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -12,20 +12,11 @@ namespace Crosborne\Component\Xbmusic\Administrator\View\Songs;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbazuracastHelper;
-// use Joomla\CMS\Installer\Installer;
-// use Joomla\CMS\MVC\View\GenericDataException;
-// use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
-// use Joomla\CMS\Helper\TagsHelper;
-//use Joomla\CMS\Layout\FileLayout;
-//use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
 
 class HtmlView extends BaseHtmlView {
     
@@ -41,13 +32,13 @@ class HtmlView extends BaseHtmlView {
     public function display($tpl = null) {
 
         Text::script('XBMUSIC_WAITING_SERVER');
-        $this->items         = $this->get('Items');
-        $this->pagination    = $this->get('Pagination');
-        $this->state         = $this->get('State');
-        $this->filterForm    = $this->get('FilterForm');
-        $this->activeFilters = $this->get('ActiveFilters');
-               
-        $this->params      = ComponentHelper::getParams('com_xbmusic');;
+        $model = $this->getModel();
+        $this->items = $model->getItems();
+        $this->pagination = $model->getPagination();
+        $this->state = $model->getState();
+        $this->filterForm = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters();
+        $this->params = $model->getState()->get('params');               
         $this->azuracast = $this->params->get('azuracast',0);
         
         $this->addToolbar();
@@ -59,7 +50,7 @@ class HtmlView extends BaseHtmlView {
     protected function addToolbar()
     {
         // Get the toolbar object instance
-        $toolbar = Toolbar::getInstance('toolbar');
+        $toolbar = $this->getDocument()->getToolbar();
         //$toolbar = Factory::getContainer()->get(ToolbarFactoryInterface::class)->createToolbar($name);
         
         ToolbarHelper::title(Text::_('XBMUSIC_ADMIN_SONGS_TITLE'), 'fas fa-music');

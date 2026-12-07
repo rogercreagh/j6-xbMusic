@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/TrackModel.php
- * @version 0.1.1.0 12th November 2026
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -13,14 +13,11 @@ namespace Crosborne\Component\Xbmusic\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-//use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Filter\InputFilter;
-//use Joomla\Filter\OutputFilter;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
-//use Joomla\CMS\Uri\Uri;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\Xbtext;
@@ -89,7 +86,7 @@ class TrackModel extends AdminModel {
 /*   link tables now cascade delete  
     public function delete(&$pks) {
         //first need to delete links artists, songs
-        $db = Factory::getDbo();
+        $db = $this->getDatabase;
         $query = $db->getQuery(true);
         foreach ($pks as $pk) {
             $query->delete($db->qn('#__xbmusic_trackartist'));
@@ -574,20 +571,19 @@ class TrackModel extends AdminModel {
         
         //NB save2copy will include any reloaded id3 data in the copy not the original
         $input  = $app->getInput();
+        
+        $newitem = ((isset($data['id'])) && ($data['id'] > 0)) ? false : true;
+        
         if ($input->get('task') == 'save2copy') {
             $origTable = clone $this->getTable();
             $origTable->load($input->getInt('id'));
             
-            if ($trackdata['title'] == $origTable->title) {
-                list($title, $alias) = $this->generateNewTitle($trackdata['catid'], $trackdata['alias'], $trackdata['title']);
-                $trackdata['title'] = $title;
-                $trackdata['alias'] = $alias;
-            } else {
-                if ($trackdata['alias'] == $origTable->alias) {
-                    $trackdata['alias'] = '';
-                }
-            }
+            list($title, $alias) = $this->generateNewTitle($data['catid'], $data['alias'], $data['title']);
+            $data['name'] = $title;
+            $data['alias'] = $alias;
+            
             //need to copy links
+            
             // standard Joomla practice is to set the new copy record as unpublished
             $trackdata['status'] = 0;
         }
@@ -644,7 +640,6 @@ class TrackModel extends AdminModel {
 
     private function getTrackArtistList($track_id) {
         $db = $this->getDatabase();
-        //$db = $this->getDbo();
         $query = $db->getQuery(true);
         $query->select('a.artist_id AS artist_id, b.name AS name, a.role AS role, a.note AS note, a.listorder AS listorder');
         $query->from('#__xbmusic_trackartist AS a');
@@ -658,7 +653,6 @@ class TrackModel extends AdminModel {
     private function storeTrackArtists($track_id, $artistlist) {
         //delete existing role list
         $db = $this->getDatabase();
-        //$db = $this->getDbo();
         $query = $db->getQuery(true);
         $query->delete($db->quoteName('#__xbmusic_trackartist'));
         $query->where('track_id = '.$db->q($track_id));
@@ -683,7 +677,6 @@ class TrackModel extends AdminModel {
     
     private function getTrackSongList($track_id) {
         $db = $this->getDatabase();
-        //$db = $this->getDbo();
         $query = $db->getQuery(true);
         $query->select('a.title AS title, b.song_id as song_id, b.role AS role, b.note AS note, b.listorder AS listorder');
         $query->from('#__xbmusic_tracksong AS b');
@@ -697,7 +690,6 @@ class TrackModel extends AdminModel {
     private function storeTrackSongs($track_id, $songlist) {
         //delete existing role list
         $db = $this->getDatabase();
-        //$db = $this->getDbo();
         $query = $db->getQuery(true);
         $query->delete($db->quoteName('#__xbmusic_tracksong'));
         $query->where('track_id = '.$db->q($track_id));

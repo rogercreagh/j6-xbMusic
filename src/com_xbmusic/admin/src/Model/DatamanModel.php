@@ -2,9 +2,9 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/DatamanModel.php
- * @version 0.1.1.2 20th November 2026
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
- * @copyright Copyright (c) Roger Creagh-Osborne, 2025
+ * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
  ******/
 
@@ -22,7 +22,6 @@ use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RegexIterator;
-use SplFileObject;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\Xbtext;
@@ -53,12 +52,25 @@ class DatamanModel extends AdminModel {
     }
     
 /************ IMPORT MUSIC FUNCTIONS ************/
-    
-    public function parseFilesCsv($csvfile, $stationid = 0){
-        $basemusicfolder = ''; //JPATH_ROOT.'/xbmusic/'; //XbmusicHelper::$musicBase;
+    /**
+     * @name importFilesCSV()
+     * @desc This will import files from a CSV containing at least a column called 'path'
+     * which should contain the filename and path from the media/ folder
+     * If it also contains a column called 
+     * @param unknown $csvfile
+     * @param number $stationid
+     * @return number[]
+     */
+
+    public function importFilesCsv($csvfile, $stationid = 0){
+        $filesarr = $this->readSmallCsv($csvfile);
+        $basemusicpath = JPATH_ROOT.'/xbmusic/'; // or = XbmusicHelper::$musicBase;
         if ($stationid > 0) {
-            $basemusicfolder .= XbcommonHelper::getItemValue('#__xbmusic_azstations', 'mediapath', $stationid);           
+            $basemusicpath .= XbcommonHelper::getItemValue('#__xbmusic_azstations', 'mediapath', $stationid);           
         }
+        $filesarr = array();
+        
+        
         $res = array('idadded'=>0,'idupdated'=>0, 'filesmissing'=>0, 
             'rows'=>0, 'filesfound'=>0, 'trksfound'=>0, 'errors'=>0);
         $missingfiles = '';
@@ -86,6 +98,14 @@ class DatamanModel extends AdminModel {
             $mediapath .= $station->mediapath;
         }
         $logstr = "[IMPORT AZTRKIDS] Azuracst unique_ids to tracks.az_tid and song_id to tracks.az_sid"."\n";
+        
+    }
+    
+    public function importFilesJson($jsonfile, $xbstationid = 0) {
+        
+    }
+    
+    public function importFilesSelected(array $files, $xbstationid = 0) {
         
     }
     
@@ -1026,6 +1046,12 @@ class DatamanModel extends AdminModel {
         return $result;
     }
     
+    /**
+     * @name readSmallCsv()
+     * @desc reads csv file file column names in first row and returns associative array of rows
+     * @param string $pathname - the full pathname for the csv file 
+     * @return array|array - empty if file doesn't exist
+     */
     private function readSmallCsv(string $pathname) {
         //        $pathname = JPATH_ROOT.'/xbmusic-data/'.$filename;
         if (file_exists($pathname)) {

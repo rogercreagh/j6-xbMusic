@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/PlaylistModel.php
- * @version 0.1.1.0 12th November 2026
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -19,6 +19,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Filesystem\File;
 use Joomla\Filter\OutputFilter;
 use Joomla\Registry\Registry;
@@ -27,7 +28,6 @@ use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\AzApi;
 use \SimpleXMLElement;
 use Exception;
-//use Webauthn\MetadataService\Event\NullEventDispatcher;
 
 class PlaylistModel extends AdminModel {
   
@@ -278,7 +278,7 @@ class PlaylistModel extends AdminModel {
     }
     
     function loadPlaylistTracks() {
-        $db = $this->getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->select('a.id as track_id, ba.note AS note, ba.listorder AS ordering, ba.listorder AS oldorder');
         $query->from('#__xbmusic_trackplaylist AS ba');
@@ -290,7 +290,7 @@ class PlaylistModel extends AdminModel {
     }
     
     function getCurrentPlaylist() {
-        $db = $this->getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->select('track_id, note, listorder AS oldorder');
         $query->from('#__xbmusic_trackplaylist');
@@ -302,7 +302,7 @@ class PlaylistModel extends AdminModel {
     }
     
     function getPlaylistFiles() {
-        $db = $this->getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->select('track_id, note, listorder AS oldorder');
         $query->from('#__xbmusic_trackplaylist');
@@ -411,7 +411,7 @@ class PlaylistModel extends AdminModel {
                             if ($msglevel >0) $app->enqueueMessage($msg,'Success');
                             if ($loglevel > 0 ) $loglines .= XBSUM.$msg."\n";
                             //save lastsync to playlist
-                            $db = Factory::getDbo();
+                            $db = $this->getDatabase();
                             $query = $db->getQuery(true)
                                 ->update($db->qn('#__xbmusic_azplaylists'));
                             $query->set($db->qn('tracks_sync').' = CURRENT_TIMESTAMP');
@@ -1008,7 +1008,7 @@ class PlaylistModel extends AdminModel {
 
     public function loadScheduleList($playlist_id = 0) {
         if ($playlist_id <1) $playlist_id = 0;
-        $db = $this->getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->select('sh.id AS id, sh.az_shid AS az_shid, sh.dbplid AS dbplid, az_starttime, az_endtime, az_startdate, az_enddate, az_days, az_loop');
         $query->from('#__xbmusic_azschedules AS sh');
@@ -1021,7 +1021,7 @@ class PlaylistModel extends AdminModel {
     }
     
     function storeScheduleList($playlist_id, $scheduleList) {
-        $db = $this->getDbo();
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->delete($db->quoteName('#__xbmusic_azschedules'));
         $query->where('playlist_id = '.$playlist_id);

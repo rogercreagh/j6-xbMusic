@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Taginfo/HtmlView.php
- * @version 0.0.59.4 6th November 2025
+ * @version 0.1.3.0 4th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -13,23 +13,14 @@ namespace Crosborne\Component\Xbmusic\Administrator\View\Taginfo;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
-// use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Language\Text;
-// use Joomla\CMS\MVC\View\GenericDataException;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-// use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
-// use Joomla\CMS\Helper\TagsHelper;
-//use Joomla\CMS\Layout\FileLayout;
-//use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
 
 class HtmlView extends BaseHtmlView {
     
     protected $items;
-//    protected $pagination;
     protected $state;
     
     public $filterForm;
@@ -38,9 +29,10 @@ class HtmlView extends BaseHtmlView {
     
     public function display($tpl = null) {
 
-        $this->item = $this->get('Item');
-        
-        $this->params      = ComponentHelper::getParams('com_xbmusic');;
+        $model = $this->getModel();
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->params = $model->getState()->get('params');
         $this->azuracast = $this->params->get('azuracast',0);
         
         $this->addToolBar();
@@ -52,10 +44,10 @@ class HtmlView extends BaseHtmlView {
     {
         $user  = Factory::getApplication()->getIdentity();
         // Get the toolbar object instance
-        $toolbar = Toolbar::getInstance('toolbar');
+        $toolbar = $this->getDocument()->getToolbar();
         //$toolbar = Factory::getContainer()->get(ToolbarFactoryInterface::class)->createToolbar($name);
         
-        ToolbarHelper::title(Text::_('XBMUSIC_ADMIN_TAG_TITLE'), 'fas fa-tag');
+        ToolbarHelper::title(Text::_('XBMUSIC_ADMIN_TAG_TITLE'), 'fas fa-tg');
         
         $canDo = ContentHelper::getActions('com_xbmusic');
         

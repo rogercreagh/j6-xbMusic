@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/ArtistModel.php
- * @version 0.1.0.0 2nd December 2026
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -80,7 +80,7 @@ class ArtistModel extends AdminModel {
     protected function batchIndgrp($value, $pks, $contexts) {
         if ($value > 0) {
             $cnt = 0;
-            $db = Factory::getContainer()->get(DatabaseInterface::class);
+            $db = $this->getDatabase();
             $query = $db->getQuery(true);
             $query->update($db->qn('#__xbmusic_artists'));
             $query->set($db->qn('type').' = '. $db->q($value));
@@ -106,7 +106,7 @@ class ArtistModel extends AdminModel {
   */            
   public function delete(&$pks) {
         //first need to delete links to tracks, artistgroups
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         foreach ($pks as $pk) {
 
@@ -341,16 +341,15 @@ class ArtistModel extends AdminModel {
             // standard Joomla practice is to set the new copy record as unpublished
             $data['status'] = 0;
         }
-        if ($newitem) {
+        if ($newitem || ($data['alias'] == '')) {
             //alias is the name so we'll set and check it every time
             $newalias = OutputFilter::stringURLSafe($data['name']);
             if (XbcommonHelper::checkValueExists($newalias, '#__xbmusic_artists', 'alias')) {
-                $warnmsg .= 'Duplicate alias - this artist name is already in the database';
+                $warnmsg .= Text::_('Duplicate alias - this artist name/alias is already in the database');
                 $app->enqueueMessage($warnmsg,'Error');
                 return false;
             }
-            $data['alias'] = XbcommonHelper::makeAlias($newalias);        
-            
+            $data['alias'] = XbcommonHelper::makeAlias($newalias);                    
         }
        
         if (isset($data['created_by_alias'])) {
@@ -431,7 +430,7 @@ class ArtistModel extends AdminModel {
     }
     
     private function getArtistTrackList($artistid) {
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->select('b.title AS title, b.rel_date, a.track_id AS track_id, a.role AS role, a.note AS note, a.listorder AS listorder');
         $query->from('#__xbmusic_trackartist AS a');
@@ -444,7 +443,7 @@ class ArtistModel extends AdminModel {
     
     function storeArtistTracks($artistid, $trackList) {
         //delete existing role list
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         $query->delete($db->quoteName('#__xbmusic_trackartist'));
         $query->where('artist_id = '.$artistid);
@@ -466,7 +465,7 @@ class ArtistModel extends AdminModel {
     }
     
     private function storeArtistGroup($itemid, $members, $groups, $type) {
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db = $this->getDatabase();
         $query = $db->getQuery(true);
         //start by clearing all references to this artist
         $query->delete($db->quoteName('#__xbmusic_artistgroup'));

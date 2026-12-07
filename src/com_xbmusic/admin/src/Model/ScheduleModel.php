@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/ScheduleModel.php
- * @version 0.0.59.4 5th November 2025
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -14,15 +14,7 @@ defined('_JEXEC') or die;
 
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Component\ComponentHelper;
-use Joomla\CMS\Date\Date;
-//use Joomla\CMS\Form\FormHelper;
-//use Joomla\CMS\Helper\TagsHelper;
-//use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\MVC\Model\ListModel;
-//use Joomla\Utilities\ArrayHelper;
-// use Joomla\CMS\Uri\Uri;
-//use Joomla\CMS\Table\Table;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbazuracastHelper;
 
 class ScheduleModel extends ListModel {

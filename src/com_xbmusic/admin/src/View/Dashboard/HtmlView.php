@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Dashboard/HtmlView.php
- * @version 0.0.59.17 21st December 2025
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2025
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -12,7 +12,6 @@ namespace Crosborne\Component\Xbmusic\Administrator\View\Dashboard;
 
 defined('_JEXEC') or die;
 
-use Joomla\CMS\Factory;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Installer\Installer;
@@ -24,15 +23,12 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
 use Joomla\CMS\Helper\TagsHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbazuracastHelper;
-//use Joomla\CMS\Layout\FileLayout;
-//use Joomla\CMS\Toolbar\ToolbarFactoryInterface;
-//use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
 
 class HtmlView extends BaseHtmlView {
     
     public function display($tpl = null) {
         Text::script('XBMUSIC_WAITING_SERVER');
-        $app = Factory::getApplication();
+
         $taghelper = new TagsHelper();
         $params = ComponentHelper::getParams('com_xbmusic');
         $notres = '<span class="xbbadge badge-lt-green">not restricted</span>';
@@ -205,18 +201,18 @@ class HtmlView extends BaseHtmlView {
         $changelog = $this->get('Changelog');
         
         $this->xmldata = Installer::parseXMLInstallFile(JPATH_COMPONENT_ADMINISTRATOR . '/xbmusic.xml');
-        $this->client = $this->get('Client');
-        $this->albumcnts = $this->get('AlbumCnts');
-        $this->artistcnts = $this->get('ArtistCnts');
-        $this->playlistcnts = $this->get('PlaylistCnts');
-        $this->songcnts = $this->get('SongCnts');
-        $this->trackcnts = $this->get('TrackCnts');
-        $this->catcnts = $this->get('CatCnts');
-        $this->tagcnts = $this->get('TagCnts');
-        
+        $model = $this->getModel();
+        $this->client = $model->getClient();
+        $this->albumcnts = $model->getAlbumCnts();
+        $this->artistcnts = $model->getArtistCnts();
+        $this->playlistcnts = $model->getPlaylistCnts();
+        $this->songcnts = $model->getSongCnts();
+        $this->trackcnts = $model->getTrackCnts();
+        $this->catcnts = $model->getCatCnts();
+        $this->tagcnts = $model->getTagCnts();      
         
         // Check for errors.
-        if (count($errors = $this->get('Errors'))) {
+        if (count($errors = $model->getErrors())) {
             throw new GenericDataException(implode("\n", $errors), 500);
         }    
         $this->updatable = false;

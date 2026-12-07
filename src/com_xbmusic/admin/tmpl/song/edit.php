@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/tmpl/song/edit.php
- * @version 0.1.0.1 13th October 2026
+ * @version 0.1.3.0 5th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -11,13 +11,10 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-// use Joomla\CMS\Helper\TagsHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
-// use Joomla\Registry\Registry;
 use Joomla\CMS\Router\Route;
-// use Joomla\CMS\Uri\Uri;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
@@ -26,9 +23,6 @@ $wa->useScript('keepalive')
 ->useScript('form.validate')
 ->useScript('xbmusic.showdown');
 
-// Create shortcut to parameters.
-//$params = clone $this->state->get('params');
-//$params->merge(new Registry($this->item->attribs));
 
 $artistelink = 'index.php?option=com_xbmusic&task=artist.edit&id=';
 $albumelink = 'index.php?option=com_xbmusic&task=album.edit&id=';

@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Helper/AzApi.php
- * @version 0.1.0.0 2nd December 2026
+ * @version 0.1.3.0 2nd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -37,7 +37,7 @@ class AzApi {
      * @param int $userid - id of user to retrieve first key from
      * @param string  $apifullkey - full 49 char api key
      */
-    public function __construct(int $dbapiid = 0, int $userid = 0, $apifullkey = '', $azurl = null ) { //int $dbstid = 0, 
+    public function __construct(int $dbapiid = 0, int $userid = 0, $apifullkey = '' ) { //, $azurl = nul, lint $dbstid = 0, 
         //check Azuracast enabled
         //possible extension to return negative values for errors and positive for user, stadmin, sysadmin
         $app = Factory::getApplication();
@@ -486,5 +486,15 @@ class AzApi {
         return $result;       //check for other error codes on return to calling function        
     }
     
+    public function azApiGetFiles(int $azstid) {
+        if ($azstid == 0)
+            return (object) ['code' => true, 'msg'=>'Station ID not set'];
+            $url=$this->apiurl.'/station/'.$azstid.'/files';
+            $result = $this->azApiGet($url);
+            return $result;
+            
+    }
+    
+    public function azGetHistory()
 }
     

@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource script.xbmusic.php
- * @version 0.1.0.0 6th October 2026
+ * @version 0.1.3.0 7th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -11,7 +11,6 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-//use Joomla\CMS\Application\ApplicationHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\Filesystem\Folder;
 use Joomla\Filesystem\Path;
@@ -19,21 +18,21 @@ use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Installer\InstallerScript;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\Version;
-//use Joomla\CMS\Uri\Uri;
+use Joomla\Database\DatabaseInterface;
 
 class Com_xbmusicInstallerScript extends InstallerScript
 {
     
     /* Files to be deleted on this update
-     * Prune the list at the next minor version update
+     * Prune the list at the next major version update
      * Add comment with version each files was deleted at
      * SITE or ADMIN will be replaced with the relevant path from JRoot
      */
     protected $delfiles = array(
-        'ADMIN/layouts/indgrp.php', 
-        'ADMIN/layouts/untag.php'); 
+// eg       'ADMIN/layouts/indgrp.php',         
+    ); 
     
-    protected $jminver = '5.0'; //minimum acceptable version
+    protected $jminver = '5.4'; //minimum acceptable version
     protected $jmaxver = '7.0'; //minimum unacceptable version
     protected $extension = 'com_xbmusic';
     protected $extname = 'xbMusic';
@@ -42,6 +41,7 @@ class Com_xbmusicInstallerScript extends InstallerScript
     protected $date = '32nd January 2024';
     protected $oldver = 'v1.2.3.4';
     protected $olddate = '32nd January 2024';
+    protected $silent = true; //if true will hide message about deleting files. Set true after 2nd update
     
     
     function preflight($type, $parent) {
@@ -56,6 +56,11 @@ class Com_xbmusicInstallerScript extends InstallerScript
             $componentXML = Installer::parseXMLInstallFile(Path::clean(JPATH_ADMINISTRATOR . '/components/'.$this->extension.'/'.$this->extslug.'.xml'));
             $this->oldver = $componentXML['version'];
             $this->olddate = $componentXML['creationDate'];
+            if(version_compare($this->oldver,'0.1.2.0')== -1) {
+                //if existing version is less than 0.1.2.0 there will be critical database and code updates missing.
+                throw new RuntimeException($this->extname.' v0.1.3+ requires xbMusic version at least 0.1.2.x in order to update. Please update to 0.1.2.x before proceeding');
+                return false;                
+            }
         }
     }
     
@@ -117,18 +122,19 @@ class Com_xbmusicInstallerScript extends InstallerScript
             $message .= ' xbMusic data tables and files have <b>NOT</b> been deleted.<br />';
 //             $mess = $this->createCategories(array(array('title'=>'params','desc'=>json_encode($params))));
 //             $app->enqueueMessage($mess,'warning');                
-//             $db = Factory::getDbo();
-//             $query = $db->getQuery(true);
-//             $query->update('#__categories')
-//                 ->set('extension='.$db->q('Xcom_xbmusicX'))
-//                 ->where('extension='.$db->q('com_xbmusic'));
-//             $db->setQuery($query);
-//             $db->execute();
-//             $cnt = $db->getAffectedRows();
+            $db = Factory::getContainer()->get(DatabaseInterface::class);
+            $query = $db->getQuery(true);
+            $query->update('#__categories')
+                ->set('extension='.$db->q('Xcom_xbmusicX'))
+                ->where('extension='.$db->q('com_xbmusic'));
+            $db->setQuery($query);
+            $db->execute();
+            $cnt = $db->getAffectedRows();
             
-//             if ($cnt>0) {
-//                 $message .= $cnt.' xbMusic categories.extension renamed as "<b>X</b>com_xbmusic<b>X</b>".';
-//             }
+            if ($cnt>0) {
+                $message .= $cnt.' xbMusic categories.extension renamed as "<b>X</b>com_xbmusic<b>X</b>". This enables old categories to be recovered on re-install<br />';
+            }
+            $message .= 'xbMusic entries in the contentitem_tag_map table have not been removed. Tags should reappear after re-installing xbMusic.';
         }
         $app->enqueueMessage($message,'Info');
     }
@@ -138,7 +144,7 @@ class Com_xbmusicInstallerScript extends InstallerScript
         $app = Factory::getApplication();
         $message = '';
         
-/**/         if (!empty($this->delfiles)) {
+        if (!empty($this->delfiles)) {
             $admin = '/administrator/components/com_xbmusic';
             $site ='/components/com_xbmusic';
              $message .= 'Removing redundant files<br />';
@@ -168,7 +174,7 @@ class Com_xbmusicInstallerScript extends InstallerScript
                
             }
         }
- /**/            
+        if ($this->silent) $message = ''; 
         if (!file_exists(JPATH_ROOT.'/xbmusic-data/logs')) {
             mkdir(JPATH_ROOT.'/xbmusic-data/logs',0775,true);
             $message .= 'Log &amp; data files folder <code>/xbmusic-data/</code> created.<br />';
@@ -192,7 +198,7 @@ class Com_xbmusicInstallerScript extends InstallerScript
         $ext_mess = '<div style="position: relative; margin: 15px 15px 15px -15px; padding: 1rem; border:solid 1px #444; border-radius: 6px;">';
         $message = '';
         if ($type == 'update') {
-            //set message so that at least something is displayed if com_installed update bug not fixed
+            //set message so that at least something is displayed if Joomla com_installed update bug not fixed
             $app->enqueueMessage('Updated '.$this->extname.' component from '.$this->oldver.' to v'.$manifest->version.' Please see <a href="index.php?option=com_xbmusic">Dashboard</a> for more info.');
             
             $ext_mess .= '<p><b>'.$this->extname.'</b> component has been updated from '.$this->oldver.' of '.$this->olddate;
@@ -205,7 +211,7 @@ class Com_xbmusicInstallerScript extends InstallerScript
             $ext_mess .=  '<a href="index.php?option=com_config&view=component&component='.$this->extension.'" class="btn btn-small btn-info" style="color:#fff;">'.$this->extname.' Options</a>';
             $db = Factory::getDbo(); 
             $query = $db->getQuery();
-            // Recover categories if they exist assigned to extension !com_xbmusic!
+            // Recover categories if they exist assigned to extension Xcom_xbmusicX
             $query->clear();
             $query->update('#__categories')
                 ->set('extension='.$db->q('com_xbmusic'))

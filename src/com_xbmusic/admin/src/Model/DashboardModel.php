@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/DashboardModel.php
- * @version 0.1.0.0 5th August 2026
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -13,19 +13,9 @@ namespace Crosborne\Component\Xbmusic\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Changelog\Changelog;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\MVC\Model\ListModel;
-//use Joomla\CMS\Toolbar\Toolbar;
-//use Joomla\CMS\Toolbar\ToolbarHelper;
-use Joomla\CMS\Language\Text;
-//use Joomla\CMS\Layout\FileLayout;
-use DOMDocument;
 use ReflectionClass;
-use Crosborne\Component\Xbmusic\Administrator\Helper\XbmusicHelper;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
-//use Crosborne\Component\Xbmusic\Administrator\Helper\AzApi;
-//use CBOR\OtherObject\TrueObject;
 
 class DashboardModel extends ListModel {
     

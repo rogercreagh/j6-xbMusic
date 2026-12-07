@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Azuracast/HtmlView.php
- * @version 0.0.59.20 4th February 2026
+ * @version 0.1.3.0 3rd December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2025
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -36,6 +36,7 @@ class HtmlView extends BaseHtmlView {
 
         $this->user = Factory::getApplication()->getIdentity();
         $this->apierror = 0;
+        $model = $this->getModel();
         
         $this->noazmess1 = '';
         $this->noazmess2 = '';
@@ -74,7 +75,6 @@ class HtmlView extends BaseHtmlView {
                         $this->indexedlocs = array_column($this->item->server->storage_locations,null,'id');
                     }
                         
-                    $model = $this->getModel();
                     
                     $this->azme = $model->getAzMe($api);
                     $this->xbstations = XbazuracastHelper::getStations();           
@@ -101,12 +101,9 @@ class HtmlView extends BaseHtmlView {
                 } //endif apistatus ok
             } //endif $userapikey
         }
-        $this->form = $this->get('Form');
+        $this->form  = $model->getForm();
         $this->basemusicfolder = XbmusicHelper::$musicBase;
-//        $this->log = XbmusicHelper::getLastImportLog();
-//        $this->log = str_replace("\n", '<br />', $this->log);
-//        $this->warnings = $this->get('Warnings');
-//        $this->symlinks = $this->get('Symlinks');
+
         $this->addToolbar();
         
         return parent::display($tpl);
@@ -116,8 +113,7 @@ class HtmlView extends BaseHtmlView {
     protected function addToolbar()
     {
         // Get the toolbar object instance
-        $toolbar = Toolbar::getInstance('toolbar');
-        //$toolbar = Factory::getContainer()->get(ToolbarFactoryInterface::class)->createToolbar($name);
+        $toolbar = $this->getDocument()->getToolbar();
         
         ToolbarHelper::title(Text::_('XBMUSIC_ADMIN_AZURACAST_TITLE'), 'fas fa-broadcast-tower');
        

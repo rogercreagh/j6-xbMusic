@@ -1,5 +1,7 @@
 ### xbMusic Package Roadmap
 
+Planned enhancements - order may change and schedule is indeterminate
+
 #### Component com_xbmusic
 
 - v0.1.x Admin beta releases
@@ -9,6 +11,10 @@
 
   - 0.1.2.0 import tracks from list
 
+  - 0.1.3.0 full j6 version
+  
+  - 0.1.4.0 improved Azuracast integration
+  
 - v0.2.x Admin beta releases
 
 - v0.3.x Admin Release Candidates

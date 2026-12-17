@@ -197,34 +197,74 @@ class XbazuracastHelper extends ComponentHelper
      * @return boolean|boolean|mixed|NULL
      */
     public static function saveApiUserkey($fullkey, $selected = 1, $userid = 0) {
-        
+        $app = Factory::getApplication();
+        // if user not specified use current user
         if ($userid == 0) $userid = Factory::getApplication()->getIdentity()->id;
+        //clean and check key is valid
+        $fullkey = preg_replace('/[^a-zA-Z0-9:]/','',$fullkey);
+        // check key is right length and has colon in right place
         if ((strlen($fullkey) != 49) || (strpos($fullkey, ':') != 16)) {
-            Factory::getApplication()->enqueueMessage('New key incorrect length or format','Error');
+            $app->enqueueMessage('New key incorrect format','Error');
             return false;
         }
-        //check if key is valid and if so get comment
-        $api = new AzApi(0,0,$fullkey);
-        if ($api->getStatus() == false) {
-            //error messages already printed by api::_construct
+        //check if url is valid
+        $params = ComponentHelper::getParams('com_xbmusic');
+        $azurl = $params->get('az_url',null);
+        if (is_null($azurl)) {
+            $app->enqueueMessage('Azuracast URL missing from options','Error');
             return false;
         }
-        $splitkey = explode(':', $fullkey);
-        $keyid = $splitkey[0];
-        $keyval = $splitkey[1];
-        $comment = $api->getApicomment();
-        $azurl = $api->getAzurl();
-        
-        //check if key id already exists for user and server
-        $dbid = self::checkKeyExists($keyid,$userid,$azurl);
+        $azurl = rtrim($azurl,'/');
+        if (!filter_var($azurl, FILTER_VALIDATE_URL)) {
+            $app->enqueueMessage('Invalid Azuracast URL : '.$azurl,'Error');
+            return false;
+        }
+        //check if we have already saved this key/user combination
+        $dbid = self::checkKeyExists($fullkey,$userid,$azurl);
         if ($dbid > 0) {
-            Factory::getApplication()->enqueueMessage('API key already exists for this user.','Info');
+            Factory::getApplication()->enqueueMessage('This API key already exists for this user.','Info');
             return $dbid;
         }
+        
+        // ok lets see if it works
+        $chkurl = $azurl.'/api/frontend/account/api-key/'.strtok($fullkey,':');
+        $ready = false;
+        $cnt = 0;
+        while (!$ready) {
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                    'Content-Type: application/json', 
+                    "Authorization: Bearer ".$fullkey)
+                );
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($ch, CURLOPT_URL, $chkurl);
+            $result = curl_exec($ch);
+            $result = json_decode($result);
+            if (isset($result->code) && ($result->code == 429)) {
+                //we have an api overload so wait 2 secs for a max of 2 times
+                if ($cnt >1) {
+                    $ready = true;
+                } else {
+                    sleep(2);
+                    $cnt ++;
+                }
+            } else {
+                $ready = true;
+            }
+        } //endwhile
+        if (isset($result->code)) {
+            $app->enqueueMessage('Failed to validate ApiKey. Result code: '.$result->code.'  : '.$result->type.' '.$result->message ,'Error');
+            return false;
+        }
+        $keyarr = explode(':', $fullkey);
+        $keyid = $keyarr[0];
+        $keyval = $keyarr[1];
+        $comment =$result->comment;
+        
         $colarr = array('id', 'user_id', 'az_url', 'az_apikeyid', 'az_apikeyval',
             'az_apicomment'
         );
-        $db = Factory::getContainer()->get(DatabaseInterface::class); //Factory::getContainer()->get(DatabaseInterface::class);
+        $db = Factory::getContainer()->get(DatabaseInterface::class); 
         $values=array($db->q(0),$db->q($userid),$db->q($azurl),$db->q($keyid),$db->q($keyval),
             $db->q($comment)
         );
@@ -251,21 +291,22 @@ class XbazuracastHelper extends ComponentHelper
     
     /**
      * @name checkKeyExists()
-     * @see self
-     * @desc checks if 16char keyid exists in table, optionall with specified user and server
-     * @param string $keyid
-     * @param number $userid
-     * @param unknown $azurl
-     * @return boolean|mixed|NULL
+     * @desc checks if 16char keyid  user and server url combination already exists
+     * @desc assumes full 49 char key, userid and server url have already been validated
+     * @param string $fullkey - the full 49 char key:value pair
+     * @param int $userid
+     * @param string $azurl
+     * @return boolean|int
      */
-    private static function checkKeyExists(string $keyid, $userid = 0, $azurl = null) {
-        $db = Factory::getContainer()->get(DatabaseInterface::class); //Factory::getContainer()->get(DatabaseInterface::class);
+    private static function checkKeyExists(string $fullkey, int $userid, string $azurl) {
+        $keyarr = explode(':',$fullkey);
+        $db = Factory::getContainer()->get(DatabaseInterface::class); 
         $query = $db->getQuery(true);
         $query->select('id');
         $query->from('#__xbmusic_userapikeys');
-        $query->where($db->qn('az_apikeyid').' = '. $db->q($keyid));
-        if ($userid > 0) $query->where($db->qn('user_id').' = '.$db->q($userid));
-        if ($azurl) $query->where($db->qn('az_url').' = '.$db->q($azurl));
+        $query->where($db->qn('az_apikeyid').' = '. $db->q($keyarr[0]));
+        $query->where($db->qn('user_id').' = '.$db->q($userid));
+        $query->where($db->qn('az_url').' = '.$db->q($azurl));
         $db->setQuery($query);
         $result = $db->loadResult();
         return (is_null($result)) ? false : $result;

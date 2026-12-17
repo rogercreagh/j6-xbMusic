@@ -71,14 +71,10 @@
 		</field>
 
 		<field 
-			name="catid" type="xbsubcat"
+			name="catid" type="category"
 			extension="com_xbmusic"
-			itemtype="song"
 			label="JCATEGORY"
 			description="XB_FIELD_CATEGORY_DESC"
-			required="true"
-			published="1"
-
 		/>
 
 	</fieldset>

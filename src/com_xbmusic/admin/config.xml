@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- xbMusic config file v0.1.3.0 5th December 2026 -->
+<!-- xbMusic config file v0.1.3.1 12th December 2026 -->
 <config>
 	<inlinehelp button="show"/>
 <!-- GENERAL TAB -->				
@@ -44,27 +44,14 @@
 				<option value="0">Off</option>
 				<option value="1">On</option>	
         </field>
-<!-- 
-        <field name="az_apikey" type="text"
-        	label="Azuracast API Key"
-        	description="Enter a default api key as generated on Azuracast, this will be saved with the station. No spaces."
-			size="50"
-			hint="1234567890123456:12345678901234567890123456789012"
-			showon="azuracast:1"
-        />
-        
-        <field name="az_apiname" type="text"
-        	label="API User:Keyname"
-        	description="The username  and the comment you gave your api key on Azuracast"
-			size="50"
-			showon="azuracast:1"
-        />
- -->        
         
         <field name="az_url" type="url"
         	label="Default Server URL"
-        	description="Enter the full url to the root of your azuracast instance, this will be saved with the station"
+        	description="Enter the full url to the root of your azuracast instance"
 			size="50"
+        	validate="url"
+        	schemes="https,http"
+        	message="Please include scheme ('https://' or 'http://') and do not use invalid characters in Azuracast URL"
 			hint="https://mystation.uk"
 			showon="azuracast:1"
         />
@@ -81,7 +68,7 @@
 			label="Developer Options"
 			description="Turn on to enable save data on uninstall options and some features used during development"
  			class="btn-group btn-group-yesno"
-			default="1" 
+			default="0" 
 		>
 				<option value="0" >Off</option>
 				<option value="1">On</option>
@@ -112,7 +99,7 @@
 			label="Keep Image files"
 			description="Option to keep the image files in /images/xbmusic when uninstalling the xbMusic component."
  			class="btn-group btn-group-yesno"
-			default="1"
+			default="0"
 			showon="devmode:1[AND]savedata:0"
 			>
 				<option value="1">KEEP</option>
@@ -383,18 +370,21 @@
 		label="XBMUSIC_CONFIG_CATS_SET"
 		description="XBMUSIC_CONFIG_CATS_SET_DESC"
 	>
+		<field name="restrict_cats" type="radio"
+			label="Restrict to Children"
+			description="Restrict items to only be assigned to default category and its children"
+ 			class="btn-group btn-group-yesno"
+			default="1"
+		>
+			<option value="1">JYES</option>
+			<option value="0">JNO</option>
+		</field>
+		
 		<field name ="albumcatnote" type="note"
 			label="XBMUSIC_CONFIG_ALBUMCAT_NOTE"
 		/>
-		<field name="rootcat_album" type="category"
-			label="XBMUSIC_CONFIG_PARENT_CAT" 
-			description="XBMUSIC_CONFIG_CATBRANCH_DESC" 
-			extension="com_xbmusic" 
-		>
-			<option value="0">XBMUSIC_NO_RESTRICT</option>
-		</field>
 		<field
-			name="defcat_album" type="category"
+			name="defcat_albums" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"
 			description="XBCONFIG_CAT_DEF_DESC"
 			extension="com_xbmusic"
@@ -411,7 +401,7 @@
 			<option value="0">XBMUSIC_NO_RESTRICT</option>
 		</field>
 		<field
-			name="defcat_artist" type="category"
+			name="defcat_artists" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"
 			description="XBCONFIG_CAT_DEF_DESC"
 			extension="com_xbmusic"
@@ -428,7 +418,7 @@
 			<option value="0">XBMUSIC_NO_RESTRICT</option>
 		</field>
 		<field
-			name="defcat_playlist" type="category"
+			name="defcat_playlists" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"
 			description="XBCONFIG_CAT_DEF_DESC"
 			extension="com_xbmusic"
@@ -445,7 +435,7 @@
 			<option value="0">XBMUSIC_NO_RESTRICT</option>
 		</field>
 		<field
-			name="defcat_song" type="category"
+			name="defcat_songs" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"
 			description="XBCONFIG_CAT_DEF_DESC"
 			extension="com_xbmusic"
@@ -462,7 +452,7 @@
 			<option value="0">XBMUSIC_NO_RESTRICT</option>
 		</field>
 		<field
-			name="defcat_track" type="category"
+			name="defcat_tracks" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"
 			description="XBCONFIG_CAT_DEF_DESC"
 			extension="com_xbmusic"

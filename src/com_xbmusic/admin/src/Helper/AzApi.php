@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Helper/AzApi.php
- * @version 0.1.3.0 2nd December 2026
+ * @version 0.1.3.1 16th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -13,7 +13,9 @@ namespace Crosborne\Component\Xbmusic\Administrator\Helper;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Http\Http;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Component\ComponentHelper;
 use \CURLFile;
 
@@ -31,13 +33,13 @@ class AzApi {
     protected $status; //true if we have a connection to azuracast
     
     /**
-     * @desc if a db user id is provided will get the url and apikey from database
+     * @desc if a dbapiid is provided will get the url and apikey from database
      * @desc otherwise will use the first value from userapikeys for given user
      * @param int $apidbid - id of key in userapikeys table
      * @param int $userid - id of user to retrieve first key from
      * @param string  $apifullkey - full 49 char api key
      */
-    public function __construct(int $dbapiid = 0, int $userid = 0, $apifullkey = '' ) { //, $azurl = nul, lint $dbstid = 0, 
+    public function __construct(int $dbapiid = 0, int $userid = 0, $apifullkey = '', $azurl = null ) {
         //check Azuracast enabled
         //possible extension to return negative values for errors and positive for user, stadmin, sysadmin
         $app = Factory::getApplication();
@@ -45,30 +47,58 @@ class AzApi {
         $this->status = true;
         $params = ComponentHelper::getParams('com_xbmusic');
         if ($params->get('azuracast',0) == 0) {
-            $this->status = false;
-            return;        
-        }
-
-        //If we're given a server url use it, otherwise use params default
-        if (!$azurl) {
-            $azurl = trim($params->get('az_url',''),'/');
-        }
-        if ((($azurl == '')) || (!filter_var($azurl, FILTER_VALIDATE_URL))) {
-            $app->enqueueMessage('Invalid URL : '.$azurl,'Error');
+            $app->enqueueMessage('Azuracast not enabled in Options','Warning');
             $this->status = false;
             return;
-        } 
-        $azurl = trim($azurl,'/').'/api';
-        //check server reachable
-        $headers = get_headers($azurl);
-        $notok = true;
-        $n = 0;
-        while ($notok && ($n<count($headers))) {
-            if (strpos($headers[$n], '200 OK') > 0) $notok = false;
-            $n ++;
         }
-        if ($notok) {
-            $app->enqueueMessage('Server not accessible : '.$azurl,'Error');
+        if ($dbapiid > 0) { //we're getting an apikey from the userapikeys table using the id
+            $keyinfo = XbcommonHelper::getItem('#__xbmusic_userapikeys', $dbapiid);
+            if (!$keyinfo) { //exit if invalid id for userapikeys
+                $app->enqueueMessage('Invalid dbapiid '.$dbapiid.'for table userapikeys. ','Error');
+                $this->status = false;
+                return;
+            } else {
+                $azurl = $keyinfo->az_url;
+                $apifullkey = $keyinfo->az_apikeyid.':'.$keyinfo->az_apikeyval;
+                $apicomment = $keyinfo->az_apicomment;
+                $userid = $keyinfo->user_id;
+            }            
+        } elseif ($userid > 0) { //we're getting the url and key from user id
+            
+        }
+            //If we're given a server url use it, otherwise use params default
+        if ($azurl == '') {
+            $azurl = $params->get('az_url',null);
+        }
+        if (is_null($azurl)) {
+            $app->enqueueMessage('Azuracast URL not set','Warning');
+            $this->status = false;
+            return;
+        }
+        $azurl = rtrim($azurl,'/');
+        if (!filter_var($azurl, FILTER_VALIDATE_URL)) {
+            $app->enqueueMessage('Invalid Azuracast URL : '.$azurl,'Error');
+            $this->status = false;
+            return;
+        }
+        $azurl = $azurl.'/api';
+//        $app->enqueueMessage('url: '.$azurl);
+        //check server reachable
+        $headers = @get_headers($azurl.'/stations');
+        if(!$headers) {
+            $app->enqueueMessage('Failed to reach server, Invalid url '.$azurl,'Error');
+            $this->status = false;
+            return;
+        }
+//        $app->enqueueMessage('<pre>'.print_r($headers,true).'</pre>');
+        $headers = (is_array($headers)) ? implode( "\n ", $headers) : $headers;
+        if (strpos($headers, '200 ')) {
+        } else {
+            if (strpos($headers, '404 ')) {
+                $app->enqueueMessage('Azuracast API not found at '.$azurl,'Warning');
+            } else {
+                $app->enqueueMessage('Invalid headers from Azuracast URL '.$azurl,'Error');
+            }
             $this->status = false;
             return;
         }
@@ -95,7 +125,7 @@ class AzApi {
                 if (!$keyinfo) {
                     $app->enqueueMessage('Invalid dbkey id '.$dbapiid.'for table userapikeys. '.$azurl,'Error');
                     $this->status = false;
-                    return;                  
+                    return;
                 }
             } else {
                 //if a userid not specified use the current user
@@ -106,14 +136,14 @@ class AzApi {
                 $this->apifullkey = $keyinfo->az_apikeyid.':'.$keyinfo->az_apikeyval;
                 $this->apicomment = $keyinfo->az_apicomment;
             } else {
-                $app->enqueueMessage('Unable to retrieve API key info. ','Error');
+                $app->enqueueMessage('No api key set for current user. Goto <a href="'.Uri::root(true).'/administrator/index.php?option=com_xbmusic&view=azuracast">Azuracast page</a> to set key','Error');
                 $this->status = false;
                 return;
             }
         }
-        $this->authorization = "Authorization: Bearer ".$this->apifullkey;           
+        $this->authorization = "Authorization: Bearer ".$this->apifullkey;
     }
- 
+    
     /*** getters for properties ***/
     
     public function getStatus() {
@@ -284,6 +314,14 @@ class AzApi {
         $result = $this->azApiGet($url);
         return $result;
     }
+   
+    public function getAzFilesBulk(int $azstid) {
+        if ($azstid == 0)
+            return (object) ['code' => true, 'msg'=>'Station ID not set'];
+            $url = $this->apiurl.'/station/'.$azstid.'/files/bulk';
+            $result = $this->azApiGet($url, 'text/csv');
+            return $result;
+    }
     
     public function azPlaylists(int $azstid) {
         if ($azstid == 0)
@@ -334,12 +372,12 @@ class AzApi {
         
     }
     
-    private function azApiGet($url, string $bodytext = '') {
+    private function azApiGetData($url, string $accepttype) {
         $ok = false;
         $cnt = 0;
         while (!$ok) {
             $ch = curl_init();
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json' , $this->authorization ));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json', 'Accept: '.$accepttype, $this->authorization ));
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
             curl_setopt($ch, CURLOPT_URL, $url);
             $result = curl_exec($ch);
@@ -354,6 +392,32 @@ class AzApi {
                 }
             } else {
                 $ok = true;
+            }
+        }
+        return $result;       //check for other error codes on return to calling function
+    }
+    
+    /**/
+     private function azApiGet($url, string $contenttype = 'application/json') {
+        $ready = false;
+        $cnt = 0;
+        while (!$ready) {
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: '.$contenttype , $this->authorization ));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($ch, CURLOPT_URL, $url);
+            $result = curl_exec($ch);
+            if ($contenttype == 'application/json') $result = json_decode($result);
+            if (isset($result->code) && ($result->code == 429)) {
+                //we have an api overload so wait 2 secs for a max of 2 times
+                if ($cnt >1) { //ok to carry on
+                    $ready = true;
+                } else { //wait 2 secs
+                    sleep(2);
+                    $cnt ++;
+                }
+            } else {
+                $ready = true;
             }
         }
         return $result;       //check for other error codes on return to calling function
@@ -495,6 +559,8 @@ class AzApi {
             
     }
     
-    public function azGetHistory()
+    public function azGetHistory() {
+        
+    }
 }
     

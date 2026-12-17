@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Playlists/HtmlView.php
- * @version 0.1.3.0 4th December 2026
+ * @version 0.1.3.1 14th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -12,6 +12,7 @@ namespace Crosborne\Component\Xbmusic\Administrator\View\Playlists;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -39,7 +40,7 @@ class HtmlView extends BaseHtmlView {
         $this->state = $model->getState();
         $this->filterForm = $model->getFilterForm();
         $this->activeFilters = $model->getActiveFilters();
-        $this->params = $model->getState()->get('params');
+        $this->params = ComponentHelper::getParams('com_xbmusic');
         $this->azuracast = $this->params->get('azuracast','0');
         
         $this->addToolbar();

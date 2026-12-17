@@ -2,7 +2,7 @@
  /*******
  * @package xbMusic
  * @filesource admin/src/Controller/DisplayController.php
- * @version 0.1.3.0 2nd December 2026
+ * @version 0.1.3.1 14th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -44,7 +44,7 @@ class DisplayController extends BaseController
 	public function display($cachable = false, $urlparams = array())
 	{
 	    $params = ComponentHelper::getParams('com_xbmusic');
-	    if ($params->get('defcat_track','') == '') {
+	    if ($params->get('azuracast','') == '') {
 	        Factory::getApplication()->enqueueMessage('Please set and save xbMusic options before proceeding','Error');
 	    }
 		return parent::display();

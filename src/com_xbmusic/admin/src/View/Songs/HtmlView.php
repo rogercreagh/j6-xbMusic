@@ -12,6 +12,7 @@ namespace Crosborne\Component\Xbmusic\Administrator\View\Songs;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -38,7 +39,7 @@ class HtmlView extends BaseHtmlView {
         $this->state = $model->getState();
         $this->filterForm = $model->getFilterForm();
         $this->activeFilters = $model->getActiveFilters();
-        $this->params = $model->getState()->get('params');               
+        $this->params = ComponentHelper::getParams('com_xbmusic');
         $this->azuracast = $this->params->get('azuracast',0);
         
         $this->addToolbar();

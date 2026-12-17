@@ -2,7 +2,7 @@
 <!-- 
  * @package xbMusic
  * @filesource admin/forms/dataman.xml
- * @version 0.1.3.0 2nd December 2026
+ * @version 0.1.3.1 13th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/Filelicenses/gpl-3.0.html
@@ -47,7 +47,7 @@ addfieldprefix="Crosborne\Component\Xbmusic\Administrator\Field"
 			label="Select Tracks Category"
 			description="This will only apply to tracks that are created by this import. Artists, Albums and Songs will use the global default"
 			extension="com_xbmusic"
-			item_type="track"
+			item_type="tracks"
 		>
 		</field>
 			
@@ -146,11 +146,18 @@ addfieldprefix="Crosborne\Component\Xbmusic\Administrator\Field"
         </field>
 
         <field name="azstation" type="xbazstations"
-        	label="Select Station for imported items"
-        	description="Station defines the path to the media folder within /xbmusic and is saved with tracks, playlists and history"
+        	label="Select Azuracast Station"
+        	description="Station defines the path to the media folder within /xbmusic and is saved with tracks, playlists and history. If no station selected import assumes all music files will be in /xbmusic/media"
         >
         	<option value="0">No station</option>
         </field>
+
+      	<field name="nostation" type="note"
+	        label="No Azuracast Station Selected"
+	        description="Music folder will be assumed as /xbmusic/media and azuracast station and song ids will not be added on import"
+	        class="alert alert-warning"
+	        showon="azstation:0"
+	    />
         
         <field name="updateazids" type="radio"
         	label="Update option"

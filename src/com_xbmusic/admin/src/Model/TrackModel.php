@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Model/TrackModel.php
- * @version 0.1.3.0 3rd December 2026
+ * @version 0.1.3.1 13th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -181,7 +181,7 @@ class TrackModel extends AdminModel {
             if ($optimpcat == 0) {
                 if (($optcattag & 1) && (!empty($genreids))) { //cat or both cat&tag
                     //we will be creating genre categories under tracks since they only apply to tracks
-                    $genrecatparent = ($params->get('rootcat_album')==0) ? $params->get('defcat_track',0) : $params->get('rootcat_album',0);
+                    $genrecatparent = ($params->get('rootcat_album')==0) ? $params->get('defcat_tracks',0) : $params->get('rootcat_album',0);
                     if ($genrecatparent=0) {
                         $genrecatparent = XbcommonHelper::getcreateCat(array('title'=>'MusicGenres'));
                     }

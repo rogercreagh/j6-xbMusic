@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Helper/XcommonHelper.php
- * @version 0.1.3.0 2nd December 2026
+ * @version 0.1.3.1 13th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -45,7 +45,6 @@ class XbcommonHelper extends ComponentHelper {
     /**
      * @name createCategories()
      * @desc function to create several categories
-     *     doesn't check if categories already exist - do this first with checkValueExists() or you'll get an error message.
      * @param array $catsarr which contains assoc array of data for each category containing at least 'title' element
      * @param boolean $silent - enable messages if false. You'll still get a duplicate alias message if the tag already exists.
      * @return array of objects containg id and title of new categories
@@ -54,7 +53,7 @@ class XbcommonHelper extends ComponentHelper {
         $result = array();
         foreach ($catsarr as $cat) {
             $wynik = self::createCategory($cat, $silent);
-            if (!empty($wynik)) $result[] = $wynik;
+            if (!empty($wynik)) $result[] = $wynik;          
         }
         return $result;
     }
@@ -68,15 +67,23 @@ class XbcommonHelper extends ComponentHelper {
      * @return \stdClass
      */
     public static function createCategory(array $catdata, $silent = false) {
+        
         $app = Factory::getApplication();
         $errmsg = '';
         $infomsg = '';
         $wynik = new \stdClass();
+        
         if (!key_exists('published', $catdata))  $catdata['published'] = 1;
         if (!key_exists('parent_id', $catdata))  $catdata['parent_id'] = 1;
         if (!key_exists('langauge', $catdata))  $catdata['language'] = '*';
         if (!key_exists('description', $catdata))  $catdata['description'] = '';
         if (!key_exists('extension', $catdata))  $catdata['extension'] = 'com_xbmusic';
+        $id = (self::checkValueExists($catdata['title'], '#__categories', 'title', "`extension` = '".$catdata['extension']."'"));
+        if ($id > 0){
+            $wynik->id = $id;
+            $wynik->title = $catdata['title'];  
+            return $wynik;
+        }
         $catModel = Factory::getApplication()->bootComponent('com_categories')
         ->getMVCFactory()->createModel('Category', 'Administrator', ['ignore_request' => true]);
         if (!$catModel->save($catdata)) {
@@ -1113,7 +1120,7 @@ class XbcommonHelper extends ComponentHelper {
      * @return boolean
      */
     public static function check_url(string $url) {
-        $headers = @get_headers( $url);
+        $headers = @get_headers($url);
         if(!$headers) return false;
         $headers = (is_array($headers)) ? implode( "\n ", $headers) : $headers;
         return (bool)preg_match('#^HTTP/.*\s+[(200 |301 |302 )]+\s#i', $headers);

@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Helper/XbazuracastHelper.php
- * @version 0.1.3.0 2nd December 2026
+ * @version 0.1.3.1 13th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -347,10 +347,10 @@ class XbmusicHelper extends ComponentHelper
 	    $optimpcat = $params->get('impcat','0'); //0=item defaults, 1=use daycat
 	    //default categories for albums, artists and songs
 	    $uncatid = XbcommonHelper::getCatByAlias('uncategorised');
-	    $defcats['album'] = $params->get('defcat_album',$uncatid);
-	    $defcats['artist'] = $params->get('defcat_artist',$uncatid);
-	    $defcats['song'] = $params->get('defcat_song',$uncatid);
-	    $defcats['track'] = $params->get('defcat_track',$uncatid);
+	    $defcats['album'] = $params->get('defcat_albums',$uncatid);
+	    $defcats['artist'] = $params->get('defcat_artists',$uncatid);
+	    $defcats['song'] = $params->get('defcat_songs',$uncatid);
+	    $defcats['track'] = $params->get('defcat_tracks',$uncatid);
 	    //track category may be overriden by genre (tracks-genres-genre) on per item basis
 	    if (($optimpcat == 1) || ($forcedaycat == 1)) {
 	        //we are going to change the defaults to a day category under \imports
@@ -986,6 +986,7 @@ ORDER BY s.title ASC
 	
 	public static function readlog(string $filename, $filter ='') {
 	    if ($filename == '') $filename = self::getLastImportLog();
+	    if (!is_file($filename)) return '';
 	    $pathname = JPATH_ROOT.'/xbmusic-data/logs/'.$filename;
 	    if (file_exists($pathname)) {
     	    if ($filter == '') return file_get_contents($pathname);
@@ -1024,10 +1025,10 @@ ORDER BY s.title ASC
 	    $uncatid = XbcommonHelper::getCatByAlias('uncategorised');
 	    $params = ComponentHelper::getParams('com_xbmusic');
 	    $usedaycat = $params->get('impcat','0');
-	    $defcats->albumcatid = $params->get('defcat_album',$uncatid);
-	    $defcats->artistcatid = $params->get('defcat_artist',$uncatid);
-	    $defcats->songcatid = $params->get('defcat_song',$uncatid);
-	    $defcats->trackcatid = $params->get('defcat_track',$uncatid);
+	    $defcats->albumcatid = $params->get('defcat_albums',$uncatid);
+	    $defcats->artistcatid = $params->get('defcat_artists',$uncatid);
+	    $defcats->songcatid = $params->get('defcat_songs',$uncatid);
+	    $defcats->trackcatid = $params->get('defcat_tracks',$uncatid);
 	    //track category may be overriden by genre (tracks-genres-genre) on per item basis
 	    if ($usedaycat == 1) {
 	        //we are going to change the defaults to a day category under \imports

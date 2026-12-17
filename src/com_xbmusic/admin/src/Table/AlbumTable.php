@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Table/AlbumTable.php
- * @version 0.1.3.0 3rd December 2026
+ * @version 0.1.3.1 13th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -64,7 +64,7 @@ class AlbumTable extends Table implements VersionableTableInterface, TaggableTab
         // Set default value if catid empty.
          if ($this->catid =='') {
 //             $this->catid = ($this->params->get('defcat_album')=='') ? XbcommonHelper::getCatByAlias('uncategorised') : $this->params->get('defcat_album');
-             $this->catid = $this->params->get('defcat_album',XbcommonHelper::getCatByAlias('uncategorised'));
+             $this->catid = $this->params->get('defcat_albums',XbcommonHelper::getCatByAlias('uncategorised'));
          }
         
         // Set created date if not set.

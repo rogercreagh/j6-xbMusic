@@ -13,6 +13,7 @@ namespace Crosborne\Component\Xbmusic\Administrator\View\Dataman;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -29,7 +30,7 @@ class HtmlView extends BaseHtmlView {
         Text::script('XBMUSIC_WAITING_SERVER');
         
         $model = $this->getModel('dataman');
-        $params = $model->getState()->get('params'); 
+        $params = ComponentHelper::getParams('com_xbmusic');
         $this->azuracast = $params->get('azuracast',0);
         $this->xbstations = XbazuracastHelper::getStations();
         if ($this->azuracast ==1) {

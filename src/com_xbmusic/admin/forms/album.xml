@@ -2,7 +2,7 @@
 <!-- 
  * @package xbMusic
  * @filesource admin/forms/album.xml
- * @version 0.1.3.0 2nd December 2026
+ * @version 0.1.3.1 13th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/Filelicenses/gpl-3.0.html
@@ -119,7 +119,7 @@
 		<field 
 			name="catid" type="xbsubcat"
 			extension="com_xbmusic"
-			itemtype="album"
+			itemtype="albums"
 			label="JCATEGORY"
 			description="XB_FIELD_CATEGORY_DESC"
 			required="true"

@@ -56,38 +56,38 @@ class DatamanModel extends AdminModel {
      * @name importFilesCSV()
      * @desc This will import files from a CSV containing at least a column called 'path'
      * which should contain the filename and path from the media/ folder
-     * If it also contains a column called 
-     * @param unknown $csvfile
-     * @param number $stationid
+     * If no csv file specified it will get the all media files list from the API  
+     * @param string $csvfile
+     * @param int $stationid
      * @return number[]
      */
 
-    public function importFilesCsv($csvfile, $stationid = 0){
-        $filesarr = $this->readSmallCsv($csvfile);
-        $basemusicpath = JPATH_ROOT.'/xbmusic/'; // or = XbmusicHelper::$musicBase;
-        if ($stationid > 0) {
-            $basemusicpath .= XbcommonHelper::getItemValue('#__xbmusic_azstations', 'mediapath', $stationid);           
+    public function importFilesCsv($csvfile = '', $stationid = 0){
+        $app = Factory::getApplication();
+        if (($csvfile == '') && ($stationid == 0)) {
+            $app->enqueueMessage(Text::_('XBMUSIC_IMPORTCSV_ERROR1'), 'Error');
+            return false;
         }
-        $filesarr = array();
+        if ($csvfile == '') {
+            //get csv from api
+        }
         
-        
-        $res = array('idadded'=>0,'idupdated'=>0, 'filesmissing'=>0, 
+        $res = array('newtracks'=>0,'updatedtracks'=>0, 'filesmissing'=>0, 
             'rows'=>0, 'filesfound'=>0, 'trksfound'=>0, 'errors'=>0);
         $missingfiles = '';
-        $missingtracks = '';
         $errorlist='';
         $app = Factory::getApplication();
         $jip = $app->getInput();
         $post   = $jip->get('jform', 'array()', 'ARRAY');
-        if ($filename != '') {
-            $file = $filename;
+        if ($csvfile != '') {
+            $file = $csvfile;
         } else {
             $file = trim($post['csvfile']);
         }
         $stid = (int) $post['azstation'];
         if ($stid == 0) {
-            $app->enqueueMessage('Please select station before importing','Warning');
-            return $res;
+            $app->enqueueMessage('No station azuracast station','Warning');
+//            return $res;
         }
         
         $updateazids = (int) $post['updateazids'];
@@ -96,9 +96,111 @@ class DatamanModel extends AdminModel {
         if ($stid > 0) {
             $station = XbcommonHelper::getItem('#__xbmusic_azstations', $stid);
             $mediapath .= $station->mediapath;
+        }  else {
+            $mediapath .= 'media';
         }
         $logstr = "[IMPORT AZTRKIDS] Azuracst unique_ids to tracks.az_tid and song_id to tracks.az_sid"."\n";
+        $logstr .= XBSUM.' Source file: '.$file."\n";
+        $logstr .= XBSUM.' Imported at '.date('H:i:s D jS M Y')."\n";
+        $data = $this->readSmallCsv($csvpathname);
+        if (!empty($data)) {
+            $missingtracksrows = [array_keys($data[0])];
+            $db = $this->getDatabase();
+            $query = $db->getQuery(true);
+            foreach ($data as $row) {
+                $res['rows'] ++;
+                $thisfile = $mediapath.$row['path'];
+                if (file_exists($thisfile)) {
+                    $res['filesfound'] ++;
+                    // check if file is in database
+                    $item = XbcommonHelper::getItem('#__xbmusic_tracks', $thisfile,'filepathname');
+                    if (is_null($item)) {
+                        // add file to needs importing list
+                        $res['trksmissing'] ++;
+                        $missingtracks .= $thisfile . "\n";
+                        $missingtracksrows[] = $row;
+                    } else {
+                        $res['trksfound'] ++;
+                        $query->clear();
+                        $query->update($db->qn('#__xbmusic_tracks'));
+                        $query->set($db->qn('az_tid').' = '.$db->q($row['unique_id']));
+                        $query->set($db->qn('az_sid').' = '.$db->q($row['song_id']));
+                        $query->where($db->qn('id').' = '.$db->q($item->id));
+                        $db->setQuery($query);
+                        if (empty($item->az_tid) || ($item->az_tid == '0')) {
+                            try {
+                                $ret = $db->execute();
+                            } catch (Exception $e) {
+                                $errorlist .= 'Error in updateAzTrkIds().add'."\n".$e->getMessage()."\n".$query->dump()."\n";
+                            }
+                            if ($ret) {
+                                $res['idadded'] ++;
+                            } else {
+                                $res['errors'] ++;
+                                $errorlist .= XBERR.' Add az_ids failed : '.$item->id.' : '.$item->title."\n";
+                            }
+                        } elseif ($updateazids > 0)  {
+                            try {
+                                $ret = $db->execute();
+                            } catch (Exception $e) {
+                                $errorlist .= 'Error in updateAzTrkIds().update'."\n".$e->getMessage()."\n".$query->dump()."\n";
+                            }
+                            if ($ret) {
+                                $res['idupdated'] ++;
+                            } else {
+                                $res['errors'] ++;
+                                $errorlist .= XBERR.' Update az_ids failed : '.$item->id.' : '.$item->title."\n";
+                            }
+                        }
+                    } // end missing track
+                } else {
+                    // add file to list needing fetching and importing
+                    $res['filesmissing'] ++;
+                    $missingfiles .= $thisfile."\n";
+                } //end file_exists
+            } //endforeach
+            $logstr .= XBSUM.' Rows: '.$res['rows'].', Missing Files: '.$res['filesmissing'].', Files found: '.$res['filesfound'];
+            $logstr .= ', Missing Tracks: '.$res['trksmissing'].', Tracks found: '.$res['trksfound'];
+            $logstr .= ', Added: '.$res['idadded'].', Updated: '.$res['idupdated'].', Errors: '.$res['errors']."\n";
+            if ($res['filesmissing']>0) {
+                $logstr .= " ____________________\n".XBWARN." ".$res['filesmissing']." Files Missing\n";
+                $logstr .= $missingfiles;
+                if ($post['expmissfiles'] == '1' ) {
+                    //for this we can just write the missing files list to file, csv not required
+                    $missfilelistname = JPATH_ROOT.'/xbmusic-data/'.'files_missing_'.date('Y-m-d').'.txt';
+                    $missfilelistname = XbcommonHelper::makeUniqueFilename($missfilelistname);
+                    $f = fopen($missfilelistname, 'w');
+                    fwrite($f, $missingfiles);
+                    fclose($f);
+                    $logstr .= XBWARN." missing files list written to /xbmusic-data/".pathinfo($missfilelistname, PATHINFO_BASENAME);
+                    $logstr .= "\n";
+                }
+            }
+            if ($res['trksmissing']>0) {
+                $logstr .= " ____________________\n".XBWARN." ".$res['trksmissing']."Tracks Missing\n";
+                $logstr .= $missingtracks;
+                if ($post['expmisstrks'] == '1' ) {
+                    //for this we need to generate a csv, but we will use the lines
+                    $filesimportlistname = JPATH_ROOT.'/xbmusic-data/'.'files_to_import_'.date('Y-m-d').'.txt';
+                    $filesimportlistname = XbcommonHelper::makeUniqueFilename($filesimportlistname);
+                    $this->writeCsv($filesimportlistname, $missingtracksrows);
+                }
+            }
+            if ($res['errors']>0) {
+                $logstr .= " ____________________\n".XBERR." Errors\n";
+                $logstr .= $errorlist;
+            }
+        } else {
+            $logstr .= XBSUM.' No data read from file'."\n";
+        } // end data ok
+        $logstr .= "\n =========================== \n\n";
+        $logfile = 'azids_import_'.date('Y-m-d').'.log';
+        $app->setUserState('com_xbmusic.dataman.logfile', $logfile);
         
+        XbmusicHelper::writelog($logfile, $logstr);
+        //        Factory::getApplication()->enqueueMessage(str_replace("\n", '<br />', $logstr));
+        
+        return $res;
     }
     
     public function importFilesJson($jsonfile, $xbstationid = 0) {
@@ -106,6 +208,25 @@ class DatamanModel extends AdminModel {
     }
     
     public function importFilesSelected(array $files, $xbstationid = 0) {
+        
+    }
+    
+    public function parseFilesArray(array $files, int $xbstationid) {
+        //set up logging and result
+        //if count files>50
+        //   while still moretodo
+        //          create partial list to process
+        //          for each file in array
+        //              add server and station and fileid and songid
+        //              if file not exists
+        //                  add to missing files list
+        //              else if track exists
+        //                  ?do update? to ids and reload mp3
+        //          else
+        //              parseMP3
+    }
+    
+    public function parseMp3File() {
         
     }
     
@@ -292,9 +413,10 @@ class DatamanModel extends AdminModel {
      * @param array $cnts - updated with the counts of items porcessed
      * @return string - the loging info to be appended to the log file
      */
-    public function parseID3(string $filepathname, array &$cnts) {
+    public function parseID3(array $filepathname, array &$cnts) {
+        //filepathname should contain columns fullpathname, stationid, uniqueid, songid, playlists
         //we'll need the params for category allocation and handling genres and image files
-        // The track is new so can use model with song and artist lists
+        //If track is new so can use model with song and artist lists
         // album, song and artist may not be new in which case need to append links not in model
         $params = ComponentHelper::getParams('com_xbmusic');
         $urlhandling = $params->get('urlhandling',[]);
@@ -635,7 +757,7 @@ class DatamanModel extends AdminModel {
             $app->enqueueMessage('Please select station before importing','Warning');
             return $res;
         }
-        $logstr = "[IMPORT AZTRKHIST] Azuracast song history to #__xbmusic_aztrack_history"."\n";
+        $logstr = "[IMPORT AZTRKHIST] Azuracast song history to #__xbmusicaztrackhistory"."\n";
         $historytxt = file_get_contents(JPATH_ROOT.'/xbmusic-data/'.$file);
         if ($historytxt === false) {
             $app->enqueueMessage('Error reading /xbmusic/'.$file, 'Error');
@@ -655,7 +777,7 @@ class DatamanModel extends AdminModel {
 //        Factory::getApplication()->enqueueMessage(str_replace("\n", '<br />', $logstr));
         $db = $this->getDatabase();
         $query = $db->getQuery(true);
-        $query->insert($db->qn('#__xbmusic_aztrack_history'));
+        $query->insert($db->qn('#__xbmusic_aztrackhistory'));
         $colarr =  array('track_id','az_sid','st_id','az_sh_id',
             'playtime','playlist_id','az_playlist','note');        
         $query->columns(implode(',',$db->qn($colarr)));
@@ -665,7 +787,7 @@ class DatamanModel extends AdminModel {
             $trk = XbcommonHelper::getItem('#__xbmusic_tracks',$event->song->id,'az_sid');
             if ($trk) {
                 $tid = $trk->id;
-                if (XbcommonHelper::getItem('#__xbmusic_aztrack_history', $event->sh_id, 'az_sh_id')) {                    
+                if (XbcommonHelper::getItem('#__xbmusic_aztrackhistory', $event->sh_id, 'az_sh_id')) {                    
                     //this history event already imported;
                     $res['dupes'] ++;
                 } else {

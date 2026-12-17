@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Catlist/HtmlView.php
- * @version 0.1.3.0 3rd December 2026
+ * @version 0.1.3.1 14th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -37,19 +37,19 @@ class HtmlView extends BaseHtmlView {
         $this->state = $model->getState();
         $this->filterForm = $model->getFilterForm();
         $this->activeFilters = $model->getActiveFilters();
-        $this->params = $model->getState()->get('params');
+        $this->params = ComponentHelper::getParams('com_xbmusic');
         
         $this->azuracast = $this->params->get('azuracast','0');
         $this->rootcat_album = $this->params->get('rootcat_album');
-        $this->defcat_album = $this->params->get('defcat_album');
+        $this->defcat_albums = $this->params->get('defcat_albums');
         $this->rootcat_artist = $this->params->get('rootcat_artist');
-        $this->defcat_artist = $this->params->get('defcat_artist');
+        $this->defcat_artists = $this->params->get('defcat_artists');
         $this->rootcat_playlist = $this->params->get('rootcat_playlist');
-        $this->defcat_playlist = $this->params->get('defcat_playlist');
+        $this->defcat_playlists = $this->params->get('defcat_playlists');
         $this->rootcat_song = $this->params->get('rootcat_song');
-        $this->defcat_song = $this->params->get('defcat_song');
+        $this->defcat_songs = $this->params->get('defcat_songs');
         $this->rootcat_track = $this->params->get('rootcat_track');
-        $this->defcat_track = $this->params->get('defcat_track');
+        $this->defcat_tracks = $this->params->get('defcat_tracks');
         
         $this->addToolbar();
         

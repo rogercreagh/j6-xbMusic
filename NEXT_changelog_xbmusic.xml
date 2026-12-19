@@ -2,27 +2,19 @@
 	<changelog>
 		<element>com_xbmusic</element>
 		<type>component</type>
-		<version>0.1.3.2</version>
+		<version>0.1.3.3</version>
 		<addition>
 			<item><![CDATA[<h3>Beta Release v0.1.3.12</h3> Updated 19th December 2026]]></item>
-			<item>Added column 'station_id' to table 'xbmusic_tracks' to link track to station or 0 if no station</item>
-			<item>New functions in AzApi helper to get files from API</item>
+			<item></item>
 		</addition>
 		<remove>
 			<item></item>
 		</remove>
 		<change>
-			<item>Install - Moved lists of folders, categories, tags, &amp; redundant files to properties at top of script</item>
-			<iten>Install - Reworked create tags and categories functions in script</iten>
-			<item>Install - set default categories and tag groups for items in script</item>
-			<item>Config options for categories changed</item>
-			<item>Removed confusing rootcat options for default categories</item>
-			<item>Default category for item types can be set at any category, items are then restricted to that category and its descendents unless the default is set to 'Uncategorised' in which case any category can be selected.</item>
+			<item></item>
 		</change>
 		<fix>
-			<item>XbcommonHelper::createCategory() - Added check if cat already exists </item>
-			<item>Uninstall - cleaned up content_types and ucm_content tables</item>
-			<item>Azuracast API check - bugs fixed</item>
+			<item></item>
 		</fix>
 		<language>
 			<item>en-GB only</item>

@@ -181,7 +181,7 @@ class TrackModel extends AdminModel {
             if ($optimpcat == 0) {
                 if (($optcattag & 1) && (!empty($genreids))) { //cat or both cat&tag
                     //we will be creating genre categories under tracks since they only apply to tracks
-                    $genrecatparent = ($params->get('rootcat_album')==0) ? $params->get('defcat_tracks',0) : $params->get('rootcat_album',0);
+                    $genrecatparent = ($params->get('defcat_album')==0) ? $params->get('defcat_tracks',0) : $params->get('defcat_album',0);
                     if ($genrecatparent=0) {
                         $genrecatparent = XbcommonHelper::getcreateCat(array('title'=>'MusicGenres'));
                     }

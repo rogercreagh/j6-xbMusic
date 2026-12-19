@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- xbMusic config file v0.1.3.1 12th December 2026 -->
+<!-- xbMusic config file v0.1.3.2 19th December 2026 -->
 <config>
 	<inlinehelp button="show"/>
 <!-- GENERAL TAB -->				
@@ -370,15 +370,10 @@
 		label="XBMUSIC_CONFIG_CATS_SET"
 		description="XBMUSIC_CONFIG_CATS_SET_DESC"
 	>
-		<field name="restrict_cats" type="radio"
-			label="Restrict to Children"
-			description="Restrict items to only be assigned to default category and its children"
- 			class="btn-group btn-group-yesno"
-			default="1"
-		>
-			<option value="1">JYES</option>
-			<option value="0">JNO</option>
-		</field>
+		<field name="defcatsnote" type="note"
+			label="Default Categories"
+			description="The default category for each item type can be set to any existing xbMusic category. By default on install separate categories are created for each item type. You can add sub-categroies as you need. If a default category is set for an item type, then the items will be constrained to choose the default category or one of its children. To allow an item to select from any available category then set its default balue here to 'Uncategorized'"
+		/>
 		
 		<field name ="albumcatnote" type="note"
 			label="XBMUSIC_CONFIG_ALBUMCAT_NOTE"
@@ -393,13 +388,6 @@
 		<field name ="artistcatnote" type="note"
 			label="XBMUSIC_CONFIG_ARTISTCAT_NOTE"
 		/>
-		<field name="rootcat_artist" type="category"
-			label="XBMUSIC_CONFIG_PARENT_CAT" 
-			description="XBMUSIC_CONFIG_CATBRANCH_DESC" 
-			extension="com_xbmusic" 
-		>
-			<option value="0">XBMUSIC_NO_RESTRICT</option>
-		</field>
 		<field
 			name="defcat_artists" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"
@@ -410,13 +398,6 @@
 		<field name ="plistcatnote" type="note"
 			label="XBMUSIC_CONFIG_PLISTCAT_NOTE"
 		/>
-		<field name="rootcat_playlist" type="category"
-			label="XBMUSIC_CONFIG_PARENT_CAT" 
-			description="XBMUSIC_CONFIG_CATBRANCH_DESC" 
-			extension="com_xbmusic" 
-		>
-			<option value="0">XBMUSIC_NO_RESTRICT</option>
-		</field>
 		<field
 			name="defcat_playlists" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"
@@ -427,13 +408,6 @@
 		<field name ="songcatnote" type="note"
 			label="XBMUSIC_CONFIG_SONGCAT_NOTE"
 		/>
-		<field name="rootcat_song" type="category"
-			label="XBMUSIC_CONFIG_PARENT_CAT" 
-			description="XBMUSIC_CONFIG_CATBRANCH_DESC" 
-			extension="com_xbmusic" 
-		>
-			<option value="0">XBMUSIC_NO_RESTRICT</option>
-		</field>
 		<field
 			name="defcat_songs" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"
@@ -444,13 +418,6 @@
 		<field name ="trackcatnote" type="note"
 			label="XBMUSIC_CONFIG_TRACKCAT_NOTE"
 		/>
-		<field name="rootcat_track" type="category"
-			label="XBMUSIC_CONFIG_PARENT_CAT" 
-			description="XBMUSIC_CONFIG_CATBRANCH_DESC" 
-			extension="com_xbmusic" 
-		>
-			<option value="0">XBMUSIC_NO_RESTRICT</option>
-		</field>
 		<field
 			name="defcat_tracks" type="category"
 			label="XBCONFIG_CAT_DEF_LABEL"

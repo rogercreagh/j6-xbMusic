@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/Table/ArtistTable.php
- * @version 0.1.0.0 3rd December 2026
+ * @version 0.1.3.2 19th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2026
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html 
@@ -28,7 +28,7 @@ class ArtistTable extends Table implements VersionableTableInterface, TaggableTa
     
     protected $_supportNullValue = true;
     
-    public function __construct(DatabaseDriver $db, ?SDispatcherInterface $dispatcher = null)
+    public function __construct(DatabaseDriver $db, ?DispatcherInterface $dispatcher )
     {
         $this->typeAlias = 'com_xbmusic.artist';
         parent::__construct('#__xbmusic_artists', 'id', $db, $dispatcher);        

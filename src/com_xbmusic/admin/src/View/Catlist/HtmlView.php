@@ -40,15 +40,10 @@ class HtmlView extends BaseHtmlView {
         $this->params = ComponentHelper::getParams('com_xbmusic');
         
         $this->azuracast = $this->params->get('azuracast','0');
-        $this->rootcat_album = $this->params->get('rootcat_album');
         $this->defcat_albums = $this->params->get('defcat_albums');
-        $this->rootcat_artist = $this->params->get('rootcat_artist');
         $this->defcat_artists = $this->params->get('defcat_artists');
-        $this->rootcat_playlist = $this->params->get('rootcat_playlist');
         $this->defcat_playlists = $this->params->get('defcat_playlists');
-        $this->rootcat_song = $this->params->get('rootcat_song');
         $this->defcat_songs = $this->params->get('defcat_songs');
-        $this->rootcat_track = $this->params->get('rootcat_track');
         $this->defcat_tracks = $this->params->get('defcat_tracks');
         
         $this->addToolbar();

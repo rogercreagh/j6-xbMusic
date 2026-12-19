@@ -30,13 +30,12 @@ class HtmlView extends BaseHtmlView {
     
     public function display($tpl = null) {
         
-        $this->form  = $this->getModel()->getForm();
-        $this->item  = $this->getModel()->getItem();
-//        $this->state = $this->get('State');
+        $model = $this->getModel();
+        $this->form = $model->getForm();
+        $this->item = $model->getItem();
+        $this->params = $model->getState()->get('params');
         $this->canDo = ContentHelper::getActions('com_xbmusic', 'album', $this->item->id);
-        
-        $this->params = $this->getModel()->getState->get('params');
-        
+                
         $this->tagparentids = $this->params->get('albumtagparents',[]);
 
         $this->basemusicfolder = XbmusicHelper::$musicBase;        

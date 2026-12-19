@@ -2,7 +2,7 @@
 /*******
  * @package xbMusic
  * @filesource admin/src/View/Dashboard/HtmlView.php
- * @version 0.1.3.1 13th December 2026
+ * @version 0.1.3.2 19th December 2026
  * @author Roger C-O
  * @copyright Copyright (c) Roger Creagh-Osborne, 2025
  * @license GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html
@@ -42,13 +42,7 @@ class HtmlView extends BaseHtmlView {
         $this->messaging = $dispvals[$params->get('msglevel','0')];
         $this->impcat = ($params->get('impcat',0) == 1) ? 'Date Imported' : 'Item Defaults';
         
-        $rootcat_album = $params->get('rootcat_album',0);
-        if ($rootcat_album == 0) {
-            $defcat_albums = $params->get('defcat_albums',0);           
-        } else {
-            $defcat_albums = $params->get('defrescat_album',0);
-        }
-        $this->rootcat_album = ($rootcat_album == 0) ? $notres : $catbadge.XbcommonHelper::getCat($rootcat_album)->title.'</span>';
+        $defcat_albums = $params->get('defcat_albums',0);           
         $this->defcat_albums = ($defcat_albums == 0) ? 'Uncategorised' : XbcommonHelper::getCat($defcat_albums)->title;
 
         $albumtagparents = $params->get('albumtagparents');
@@ -114,13 +108,7 @@ class HtmlView extends BaseHtmlView {
         
         //==========================
         
-        $rootcat_artist = $params->get('rootcat_artist',0);
-        if ($rootcat_artist == 0) {
-            $defcat_artists = $params->get('defcat_artists',0);
-        } else {
-            $defcat_artists = $params->get('defrescat_artist',0);
-        }
-        $this->rootcat_artist = ($rootcat_artist == 0) ? $notres : $catbadge.XbcommonHelper::getCat($rootcat_artist)->title.'</span>';
+        $defcat_artists = $params->get('defcat_artists',0);
         $this->defcat_artists = ($defcat_artists == 0) ? 'Uncategorised' : XbcommonHelper::getCat($defcat_artists)->title;
         
         $artisttagparents = $params->get('artisttagparents');
@@ -135,13 +123,7 @@ class HtmlView extends BaseHtmlView {
         }
         //==========================
         
-        $rootcat_playlist = $params->get('rootcat_playlist',0);
-        if ($rootcat_playlist == 0) {
-            $defcat_playlists = $params->get('defcat_playlists',0);
-        } else {
-            $defcat_playlists = $params->get('defrescat_plist',0);
-        }
-        $this->rootcat_playlist = ($rootcat_playlist == 0) ? $notres : $catbadge.XbcommonHelper::getCat($rootcat_playlist)->title.'</span>';
+        $defcat_playlists = $params->get('defcat_playlists',0);
         $this->defcat_playlists = ($defcat_playlists == 0) ? 'Uncategorised' : XbcommonHelper::getCat($defcat_playlists)->title;
         
         $plisttagparents = $params->get('plisttagparents');
@@ -156,13 +138,7 @@ class HtmlView extends BaseHtmlView {
         }
         //==========================
         
-        $rootcat_song = $params->get('rootcat_song',0);
-        if ($rootcat_song == 0) {
-            $defcat_songs = $params->get('defcat_songs',0);
-        } else {
-            $defcat_songs = $params->get('defrescat_song',0);
-        }
-        $this->rootcat_song = ($rootcat_song == 0) ? $notres : $catbadge.XbcommonHelper::getCat($rootcat_song)->title.'</span>';
+        $defcat_songs = $params->get('defcat_songs',0);
         $this->defcat_songs = ($defcat_songs == 0) ? 'Uncategorised' : XbcommonHelper::getCat($defcat_songs)->title;
         
         $songtagparents = $params->get('songtagparents');
@@ -177,13 +153,7 @@ class HtmlView extends BaseHtmlView {
         }
         //==========================
         
-        $rootcat_track = $params->get('rootcat_track',0);
-        if ($rootcat_track == 0) {
-            $defcat_tracks = $params->get('defcat_tracks',0);
-        } else {
-            $defcat_tracks = $params->get('defrescat_track',0);
-        }
-        $this->rootcat_track = ($rootcat_track == 0) ? $notres : $catbadge.XbcommonHelper::getCat($rootcat_track)->title.'</span>';
+        $defcat_tracks = $params->get('defcat_tracks',0);
         $this->defcat_tracks = ($defcat_tracks == 0) ? 'Uncategorised' : XbcommonHelper::getCat($defcat_tracks)->title;
         
         $tracktagparents = $params->get('tracktagparents');

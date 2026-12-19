@@ -30,7 +30,7 @@ class TrackTable extends Table implements VersionableTableInterface, TaggableTab
     
     protected $_supportNullValue = true;
     
-    public function __construct(DatabaseDriver $db, ?DispatcherInterface $dispatcher = null)
+    public function __construct(DatabaseDriver $db, ?DispatcherInterface $dispatcher)
     {
         $this->typeAlias = 'com_xbmusic.track';
         

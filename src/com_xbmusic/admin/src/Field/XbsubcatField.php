@@ -17,6 +17,7 @@ defined('JPATH_BASE') or die;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
+use Joomla\Database\DatabaseInterface;
 use Crosborne\Component\Xbmusic\Administrator\Helper\XbcommonHelper;
 use \stdClass;
 
@@ -26,7 +27,7 @@ use \stdClass;
  * @elements: 
  *      extension (string) - default com_xbmusic, 
  *      published (string) - only published - default true, 
- *      itemtype (string) - required the item type. NB singular eg 'track' not 'tracks', 
+ *      itemtype (string) - required the item type (plural - albums not album), 
  *      showuncat (string) - show the uncategorized category in list - default false, 
  *           (string) - show import date categories children of 'imports' - default false
  * @author rogerco
@@ -35,81 +36,71 @@ use \stdClass;
 class XbsubcatField extends ListField {
     
     public function getOptions() {
-        
         $params = ComponentHelper::getParams('com_xbmusic');
         $options = array();
         $extension = $this->element['extension'] ? (string) $this->element['extension'] : 'com_xbmusic';
         $published = $this->element['published'] ? (string) $this->element['published'] : 'true';
         $showuncat  = $this->element['showuncat'] ? (string) $this->element['showuncat'] : 'false';
-        $showdatecats  = $this->element['showdatecats'] ? (string) $this->element['showdatecats'] : 'false';
+        $itemtype = (string) $this->element['itemtype'];
         $uncat = XbcommonHelper::getCatByAlias('uncategorised', $extension);
-        $datecats = [];
-        $rootid = 0;
-        if (!empty($this->element['itemtype'])) {
-            $itemtype = (string) $this->element['itemtype'];
-            $rootid = $params->get('rootcat_'.$itemtype);
-            $incroot= true;
-            $defcat = XbcommonHelper::getCat($params->get('defcat_'.$itemtype));
-        } else {
-            $incroot = false;
-            $defcat = $uncat;
+        $defcat = XbcommonHelper::getCat($params->get('defcat_'.$itemtype,''));
+        
+        
+//         if (empty($this->element['itemtype'])) $defcat = ''; //allow any category
+//         if ($defcat === '') {
+//             //we have no default so simply return all catgories
+//         }
+//         if ($defcat == $uncat) $showuncat = true; // default is currently uncat so must include it whatever the element says
+//         if ((empty($this->element['itemtype'])) || ($defcat->id == 0) ){
+//             $defcat = $uncat;
+//             $showuncat = false; //it'll be in the list anyway
+//         } else {
+//         }
+        
+//         if (!empty($this->element['itemtype'])) {
+//             $itemtype = (string) $this->element['itemtype'];
+//             $defcat = XbcommonHelper::getCat($params->get('defcat_'.$itemtype));
+//         } else {
+//             $defcat = $uncat;
+//         }
+        
+        $defopt = [];
+        if ($defcat) {
+            $defopt = array(array('value'=>$defcat->id, 'text'=>$defcat->title.' (default)'));
         }
-        $defopt = array(array('value'=>$defcat->id, 'text'=>$defcat->title.'(default)'));
-        $db = Factory::getDbo();
+        $uncatopt = [];
+        if ($showuncat && ($defcat->id != $uncat->id)) {
+            $uncatopt = array(array('value'=>$uncat->id, 'text'=>$uncat->title));
+        }
+        $rootcatid = ($defcat->id == $uncat->id)? 1 : $defcat->id;
+        $db = Factory::getContainer()->get(DatabaseInterface::class); //Factory::getDbo();
         $query  = $db->getQuery(true);
-        if ($rootid>0) {
-            $query->select('*')->from('#__categories')->where('id='.$rootid);
-            $db->setQuery($query);
-            $rootcat=$db->loadObject();
-        }
-        $start = $incroot ? '>=' : '>';
+        $query->select('*')->from($db->qn('#__categories'));
+        $query->where($db->qn('id').' = '.$db->q($rootcatid) );
+        $db->setQuery($query);
+        $rootcat = $db->loadObject();
         $query->clear();
-        $query->select('id AS value, title AS text, level')->from('#__categories')
-        ->where('extension = '.$db->quote($extension));
-        if ($rootid>0) {
-            $query->where(' lft'.$start.$rootcat->lft.' AND rgt <='.$rootcat->rgt);
-        }
+        $query->select('id AS value, title AS text, level')->from('#__categories');
+        $query->where('extension = '.$db->quote($extension));
+        $query->where(' lft > '.$rootcat->lft.' AND rgt <='.$rootcat->rgt);
         if ($published == 'true') {
             $query->where('published = 1');
         }
         $query->order('lft');
         $db->setQuery($query);
         $options = $db->loadObjectList();
+        $startlevel = $rootcat->level;
         foreach ($options as &$item) {
-            $adj = $incroot ? 0 : 1;
-            $startlevel = $rootid>0 ? $rootcat->level + $adj :1;
             if ($item->level>0) {
-//                $item->text = str_repeat('- ', $item->level - $startlevel)
                 $item->text = str_repeat("\u{2003}",$item->level - $startlevel)."\u{2514}\u{2500} ".$item->text;;
             }
         }
-        if ($showdatecats) {
-            // also show import date categories if they exist
-            $importparent = XbcommonHelper::getCatByAlias('imports',$extension);
-            if ($importparent) {
-                $query->clear();
-                $query->select('id AS value, title AS text')->from('#__categories')
-                    ->where('extension = '.$db->quote($extension));
-                $query->where('parent_id = '.$importparent->id);
-                $query->order('title DESC');  
-                $db->setQuery($query);
-                $datecats = $db->loadObjectList();
-            }                    
-        }
-        $dateopts = [];
-        if (!empty($datecats)) {
-            $dateopts[] = array('value'=>'disable', 'text'=>"\u{2500}\u{2003}".'import dates'."\u{2003}\u{2500}");
-            foreach ($datecats as &$dopt) {
-                $dopt->text = "\u{2003}"."\u{2514}\u{2500} ".$dopt->text;
-                $dateopts[] = $dopt;
-            }
-        }
-            
-        if ($showuncat) {           
-            $options[] = array('value'=>$uncat->id, 'text'=>$uncat->title);
-        }
+        
+//        if ($showuncat) {
+//            $options[] = array('value'=>$uncat->id, 'text'=>$uncat->title);
+//        }
         // Merge options with import cats and anything set in the XML definition.
-        $options = array_merge(parent::getOptions(),$defopt, $options, $dateopts);
+        $options = array_merge(parent::getOptions(),$defopt, $options, $uncatopt);
         return $options;
     }
     

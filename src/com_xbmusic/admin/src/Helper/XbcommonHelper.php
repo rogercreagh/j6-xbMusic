@@ -137,6 +137,7 @@ class XbcommonHelper extends ComponentHelper {
         $query->select('*')
         ->from('#__categories AS a ')
         ->where('a.alias = '.$db->q($catalias));
+        $query->where('a.extension = '.$db->quote($extension));
         $db->setQuery($query);
         return $db->loadObject();
     }
